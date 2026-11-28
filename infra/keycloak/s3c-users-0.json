@@ -1,0 +1,35 @@
+{
+  "realm": "s3c",
+  "users": [
+    {
+      "id": "0b6f1c1e-0000-4000-8000-000000000001",
+      "username": "superadmin@s3c.local",
+      "email": "superadmin@s3c.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Superadmin",
+      "lastName": "SECURITY3C",
+      "credentials": [{ "type": "password", "value": "Superadmin-dev-123", "temporary": false }]
+    },
+    {
+      "id": "0b6f1c1e-0000-4000-8000-000000000002",
+      "username": "52998224725",
+      "email": "sindica@s3c.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Ana",
+      "lastName": "Síndica",
+      "credentials": [{ "type": "password", "value": "Sindica-dev-123", "temporary": false }]
+    },
+    {
+      "id": "0b6f1c1e-0000-4000-8000-000000000003",
+      "username": "morador@s3c.local",
+      "email": "morador@s3c.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Bruno",
+      "lastName": "Morador",
+      "credentials": [{ "type": "password", "value": "Morador-dev-123", "temporary": false }]
+    }
+  ]
+}

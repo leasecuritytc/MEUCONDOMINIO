@@ -1,0 +1,70 @@
+import type { Role } from './domain.js';
+
+/**
+ * RBAC do M01 (E1.7). Permissões são verbos de negócio; papéis agregam permissões.
+ * A API e o web usam a mesma tabela. O superadmin (platform_admin) tem todas.
+ * "audit.read" é exclusiva do superadmin (diretriz do proprietário).
+ */
+export const PERMISSIONS = [
+  'tenant.read',
+  'tenant.update',
+  'structure.read',
+  'structure.write',
+  'people.read',
+  'people.write',
+  'invitation.create',
+  'notice.read',
+  'notice.publish',
+  'ticket.create',
+  'ticket.manage',
+  'finance.read_own',
+  'finance.manage',
+  'maintenance.manage',
+  'platform.tenants.manage',
+  'audit.read',
+] as const;
+export type Permission = (typeof PERMISSIONS)[number];
+
+const RESIDENT: readonly Permission[] = ['tenant.read', 'notice.read', 'ticket.create', 'finance.read_own'];
+const MANAGEMENT: readonly Permission[] = [
+  'tenant.read',
+  'tenant.update',
+  'structure.read',
+  'structure.write',
+  'people.read',
+  'people.write',
+  'invitation.create',
+  'notice.read',
+  'notice.publish',
+  'ticket.create',
+  'ticket.manage',
+  'finance.read_own',
+  'finance.manage',
+  'maintenance.manage',
+];
+
+export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
+  platform_admin: PERMISSIONS,
+  reseller_admin: MANAGEMENT.filter((p) => p !== 'finance.manage'),
+  org_admin: MANAGEMENT,
+  syndic: MANAGEMENT,
+  sub_syndic: MANAGEMENT.filter((p) => p !== 'finance.manage' && p !== 'tenant.update'),
+  council: ['tenant.read', 'structure.read', 'people.read', 'notice.read', 'ticket.create', 'finance.read_own'],
+  manager: MANAGEMENT.filter((p) => p !== 'tenant.update' && p !== 'finance.manage'),
+  concierge: ['tenant.read', 'structure.read', 'people.read', 'notice.read', 'ticket.create', 'ticket.manage'],
+  owner: RESIDENT,
+  tenant_resident: RESIDENT,
+  dependent: ['tenant.read', 'notice.read', 'ticket.create'],
+  service_provider: ['tenant.read', 'maintenance.manage'],
+};
+
+export function can(roles: readonly Role[], permission: Permission): boolean {
+  return roles.some((r) => ROLE_PERMISSIONS[r]?.includes(permission));
+}
+
+export function permissionsOf(roles: readonly Role[]): Permission[] {
+  return PERMISSIONS.filter((p) => can(roles, p));
+}
+
+/** Nível de garantia da autenticação (acr do Keycloak): aal1 = senha, aal2 = senha + TOTP. */
+export type AuthLevel = 'aal1' | 'aal2';

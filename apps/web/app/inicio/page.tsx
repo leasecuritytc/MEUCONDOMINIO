@@ -1,0 +1,66 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import type { CurrentTenantResponse, Permission } from '@s3c/contracts';
+import { LogoutButton } from '@/components/shell/logout-button';
+import { apiGet } from '@/lib/api';
+import { rolesLabel } from '@/lib/labels';
+
+export const metadata: Metadata = { title: 'Início — S3C Condo' };
+export const dynamic = 'force-dynamic';
+
+const MODULES: Array<{ title: string; description: string; permission: Permission }> = [
+  { title: 'Avisos', description: 'Mural e comunicados', permission: 'notice.read' },
+  { title: 'Ocorrências', description: 'Reclamações e solicitações', permission: 'ticket.create' },
+  { title: 'Financeiro', description: 'Boletos e prestação de contas', permission: 'finance.read_own' },
+  { title: 'Cadastro', description: 'Unidades, moradores e colaboradores', permission: 'people.read' },
+  { title: 'Manutenções', description: 'Ordens de serviço e preventivas', permission: 'maintenance.manage' },
+  { title: 'Auditoria', description: 'Registro imutável de ações', permission: 'audit.read' },
+];
+
+export default async function HomePage() {
+  const res = await apiGet<CurrentTenantResponse>('/me/tenant');
+  if (!res.ok) {
+    if (res.status === 401) redirect('/login?erro=sessao');
+    if (res.error?.code === 'MFA_REQUIRED') redirect('/api/auth/login?aal=2&returnTo=/inicio');
+    redirect('/selecionar-condominio?trocar=1');
+  }
+  const { tenant, roles, permissions } = res.data;
+  const visible = MODULES.filter((m) => permissions.includes(m.permission));
+
+  return (
+    <main className="mx-auto min-h-dvh w-full max-w-3xl px-4 py-8">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-sm font-semibold tracking-wide text-primary">S3C Condo</p>
+          <h1 className="text-2xl font-semibold">{tenant?.legalName ?? 'Condomínio'}</h1>
+          <p className="text-sm text-ink-muted">{rolesLabel(roles)}</p>
+        </div>
+        <nav aria-label="Conta" className="flex items-center gap-1">
+          <Link
+            href="/selecionar-condominio?trocar=1"
+            className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            Trocar condomínio
+          </Link>
+          <LogoutButton />
+        </nav>
+      </header>
+
+      <section aria-labelledby="modulos">
+        <h2 id="modulos" className="sr-only">
+          Módulos
+        </h2>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {visible.map((m) => (
+            <li key={m.title} className="rounded-xl border border-ink-muted/20 bg-surface p-4">
+              <p className="font-semibold">{m.title}</p>
+              <p className="text-sm text-ink-muted">{m.description}</p>
+              <p className="mt-2 text-xs text-ink-muted">Em construção</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  );
+}

@@ -2,7 +2,9 @@
   "name": "meucondominio",
   "private": true,
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
@@ -10,7 +12,8 @@
     "dev": "turbo run dev --parallel",
     "db:migrate": "pnpm --filter @s3c/db migrate",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d",
-    "infra:down": "docker compose -f infra/docker-compose.yml down"
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "db:seed": "pnpm --filter @s3c/db seed"
   },
   "devDependencies": {
     "turbo": "2.11.13",

@@ -31,3 +31,13 @@ describe('schemas M01', () => {
     expect(requiresMfa(['tenant_resident'])).toBe(false);
   });
 });
+
+describe('login em duas etapas (E1.1)', () => {
+  it('login_hint normaliza e-mail e CPF', async () => {
+    const { toLoginHint, loginStartSchema } = await import('./auth.js');
+    expect(toLoginHint('  Sindica@Exemplo.COM ')).toBe('sindica@exemplo.com');
+    expect(toLoginHint('529.982.247-25')).toBe('52998224725');
+    expect(loginStartSchema.safeParse({ identifier: '529.982.247-25' }).success).toBe(true);
+    expect(loginStartSchema.safeParse({ identifier: 'abc' }).success).toBe(false);
+  });
+});

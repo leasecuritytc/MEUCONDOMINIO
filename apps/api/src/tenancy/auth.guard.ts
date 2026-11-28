@@ -1,25 +1,40 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import type { Permission } from '@s3c/contracts';
 import type { Request } from 'express';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
 import { config } from '../config';
 import { DbService } from '../db/db.service';
-import { selectTenant, type MembershipRow, type RequestContext } from './request-context';
+import { NO_TENANT, REQUIRED_PERMISSION } from './decorators';
+import { acrFromClaim, decideAccess, type IdentityContext, type MembershipRow, type RequestContext } from './request-context';
 
 declare module 'express' {
   interface Request {
     ctx?: RequestContext;
+    identity?: IdentityContext;
   }
 }
 
+const MESSAGES = {
+  NO_MEMBERSHIP: 'Você não tem vínculo ativo com nenhum condomínio',
+  TENANT_REQUIRED: 'Selecione um condomínio',
+  FORBIDDEN: 'Você não tem permissão para esta ação',
+  MFA_REQUIRED: 'Confirme sua identidade com o código do aplicativo autenticador',
+} as const;
+
 /**
  * Valida o access token do Keycloak (assinatura, emissor, audiência, expiração),
- * resolve os vínculos ativos do usuário e fixa o tenant da requisição.
+ * resolve os vínculos ativos do usuário, fixa o tenant da requisição, exige MFA
+ * para papéis sensíveis e confere a permissão declarada na rota.
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
   private jwks?: ReturnType<typeof createRemoteJWKSet>;
 
-  constructor(private readonly db: DbService) {}
+  constructor(
+    private readonly db: DbService,
+    private readonly reflector: Reflector,
+  ) {}
 
   private keySet() {
     this.jwks ??= createRemoteJWKSet(new URL(`${config.oidcIssuer()}/protocol/openid-connect/certs`));
@@ -41,18 +56,31 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS', message: 'Sessão inválida ou expirada' });
     }
     if (!payload.sub) throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS', message: 'Sessão inválida' });
+    const acr = acrFromClaim(payload.acr);
+
+    const targets = [context.getHandler(), context.getClass()];
+    if (this.reflector.getAllAndOverride<boolean>(NO_TENANT, targets)) {
+      req.identity = { subject: payload.sub, acr };
+      return true;
+    }
 
     const { rows } = await this.db.queryWithoutTenant<MembershipRow>('SELECT * FROM app.resolve_identity($1)', [payload.sub]);
-    const requested = typeof req.headers['x-tenant-id'] === 'string' ? req.headers['x-tenant-id'] : undefined;
-    const selection = selectTenant(rows, requested);
-    if (!selection.ok) throw new ForbiddenException({ code: 'FORBIDDEN', message: selection.reason });
+    const decision = decideAccess({
+      memberships: rows,
+      requestedTenantId: typeof req.headers['x-tenant-id'] === 'string' ? req.headers['x-tenant-id'] : undefined,
+      acr,
+      permission: this.reflector.getAllAndOverride<Permission | undefined>(REQUIRED_PERMISSION, targets),
+    });
+    if (!decision.ok) throw new ForbiddenException({ code: decision.code, message: MESSAGES[decision.code] });
 
+    const m = decision.membership;
     req.ctx = {
-      userId: selection.membership.user_id,
-      tenantId: selection.membership.tenant_id,
-      roles: selection.membership.roles,
-      unitIds: selection.membership.unit_ids,
-      acr: payload.acr === 'aal2' ? 'aal2' : 'aal1',
+      userId: m.user_id,
+      tenantId: m.tenant_id,
+      roles: m.roles,
+      unitIds: m.unit_ids,
+      isPlatformAdmin: m.is_platform_admin,
+      acr,
       sessionId: typeof payload.sid === 'string' ? payload.sid : null,
       ip: req.ip ?? '',
       userAgent: req.headers['user-agent'] ?? '',

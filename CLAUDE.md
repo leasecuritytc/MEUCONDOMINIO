@@ -19,10 +19,12 @@ Idioma de UI, mensagens, commits e documentação: **português do Brasil**.
 - Migrações SQL numeradas em `packages/db/migrations`, nunca editadas depois de mescladas.
 - UI: Tailwind com os tokens do design system, mobile-first, WCAG 2.2 AA (rótulos explícitos, foco visível, alvos de 44 px, nada só por cor).
 - Recursos pagos atrás de entitlements do contrato (M13).
+- Toda rota de condomínio declara `@RequirePermission(...)` (tabela em `packages/contracts/src/rbac.ts`). Rotas sem condomínio usam `@NoTenant()`.
+- Senha e código MFA só no Keycloak; tokens só no servidor web (cookie cifrado). Nunca guardar token em `localStorage`.
 
 ## Comandos
 
-- `pnpm infra:up` · `pnpm db:migrate` · `pnpm dev` · `pnpm typecheck` · `pnpm test` · `pnpm build`
+- `pnpm infra:up` · `pnpm db:migrate` · `pnpm db:seed` · `pnpm dev` · `pnpm typecheck` · `pnpm test` · `pnpm build`
 
 ## Definição de pronto
 
