@@ -9,11 +9,11 @@ import { rolesLabel } from '@/lib/labels';
 export const metadata: Metadata = { title: 'Início — S3C Condo' };
 export const dynamic = 'force-dynamic';
 
-const MODULES: Array<{ title: string; description: string; permission: Permission }> = [
+const MODULES: Array<{ title: string; description: string; permission: Permission; href?: string }> = [
   { title: 'Avisos', description: 'Mural e comunicados', permission: 'notice.read' },
   { title: 'Ocorrências', description: 'Reclamações e solicitações', permission: 'ticket.create' },
   { title: 'Financeiro', description: 'Boletos e prestação de contas', permission: 'finance.read_own' },
-  { title: 'Cadastro', description: 'Unidades, moradores e colaboradores', permission: 'people.read' },
+  { title: 'Cadastro', description: 'Unidades, moradores, veículos e pets', permission: 'people.read', href: '/cadastro' },
   { title: 'Manutenções', description: 'Ordens de serviço e preventivas', permission: 'maintenance.manage' },
   { title: 'Auditoria', description: 'Registro imutável de ações', permission: 'audit.read' },
 ];
@@ -56,10 +56,22 @@ export default async function HomePage() {
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2">
           {visible.map((m) => (
-            <li key={m.title} className="rounded-xl border border-ink-muted/20 bg-surface p-4">
-              <p className="font-semibold">{m.title}</p>
-              <p className="text-sm text-ink-muted">{m.description}</p>
-              <p className="mt-2 text-xs text-ink-muted">Em construção</p>
+            <li key={m.title}>
+              {m.href ? (
+                <Link
+                  href={m.href}
+                  className="block h-full rounded-xl border border-ink-muted/20 bg-surface p-4 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <p className="font-semibold text-primary">{m.title}</p>
+                  <p className="text-sm text-ink-muted">{m.description}</p>
+                </Link>
+              ) : (
+                <div className="h-full rounded-xl border border-ink-muted/20 bg-surface p-4">
+                  <p className="font-semibold">{m.title}</p>
+                  <p className="text-sm text-ink-muted">{m.description}</p>
+                  <p className="mt-2 text-xs text-ink-muted">Em construção</p>
+                </div>
+              )}
             </li>
           ))}
         </ul>

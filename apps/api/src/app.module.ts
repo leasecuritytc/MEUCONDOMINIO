@@ -7,11 +7,13 @@ import { SessionsController } from './identity/sessions.controller';
 import { InvitationsController, PublicInvitationsController } from './invitations/invitations.controller';
 import { InvitationsService } from './invitations/invitations.service';
 import { PlatformController } from './platform/platform.controller';
+import { RegistryController } from './registry/registry.controller';
+import { RegistryService } from './registry/registry.service';
 import { AuthGuard } from './tenancy/auth.guard';
 import { MeController } from './tenancy/me.controller';
 
 @Module({
-  controllers: [HealthController, MeController, SessionsController, InvitationsController, PublicInvitationsController, PlatformController],
-  providers: [DbService, AuditService, AuthGuard, KeycloakAdminService, InvitationsService],
+  controllers: [HealthController, MeController, SessionsController, InvitationsController, PublicInvitationsController, PlatformController, RegistryController],
+  providers: [DbService, AuditService, AuthGuard, KeycloakAdminService, InvitationsService, RegistryService],
 })
 export class AppModule {}
