@@ -1,0 +1,41 @@
+# S3C Condo
+
+Plataforma SaaS da **SECURITY3C** para gestão de condomínios e empresas, com segurança integrada (Hikvision, Tuya) e cobrança pelo Asaas.
+
+## Estrutura
+
+```
+apps/
+  api/        API NestJS (autenticação OIDC, condomínio ativo, RLS, auditoria)
+  web/        Next.js 14 + Tailwind (síndico, morador, superadmin)
+  worker/     Filas BullMQ (notificações, Asaas, cobrança, retenção)
+packages/
+  contracts/  Tipos e schemas Zod compartilhados, validadores, rateio, cadeia de auditoria
+  db/         Migrações SQL, papéis do banco, testes de isolamento
+infra/        Docker Compose local (Postgres, Redis, Keycloak, MinIO, Mailpit)
+docs/adr/     Decisões de arquitetura
+```
+
+## Rodando localmente
+
+Pré-requisitos: Node 22, pnpm 10, Docker.
+
+```bash
+cp .env.example .env
+pnpm install
+pnpm infra:up          # sobe Postgres, Redis, Keycloak, MinIO e Mailpit
+pnpm db:migrate        # aplica as migrações (usa DATABASE_ADMIN_URL)
+pnpm test              # testes (inclui isolamento entre condomínios, se o banco estiver no ar)
+pnpm dev               # API em :3001, web em :3000
+```
+
+- Keycloak: http://localhost:8080 (admin / admin_dev), realm `s3c`
+- E-mails de teste: http://localhost:8025
+
+As senhas acima são apenas de desenvolvimento local. Em produção, todos os segredos vêm do gerenciador de segredos.
+
+## Documentação
+
+- [PRD e plano de execução](docs/prd.md)
+- [Regras para codificação](CLAUDE.md)
+- [ADRs](docs/adr)
