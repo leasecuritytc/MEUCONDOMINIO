@@ -1,0 +1,1 @@
+ALTER DATABASE s3c OWNER TO s3c_admin;

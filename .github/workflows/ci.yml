@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.6-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: s3c
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d s3c"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: postgres
+      DATABASE_ADMIN_URL: postgres://s3c_admin:s3c_admin_dev@localhost:5432/s3c
+      DATABASE_URL: postgres://s3c_app:s3c_app_dev@localhost:5432/s3c
+      DATABASE_PLATFORM_URL: postgres://s3c_platform:s3c_platform_dev@localhost:5432/s3c
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Preparar banco (papéis e migrações)
+        run: |
+          psql -h localhost -U postgres -d s3c -f packages/db/roles.sql
+          psql -h localhost -U postgres -d s3c -c "ALTER DATABASE s3c OWNER TO s3c_admin;"
+          pnpm db:migrate
+      - run: pnpm typecheck
+      - run: pnpm test
+        env:
+          DATABASE_PLATFORM_URL: ${{ env.DATABASE_PLATFORM_URL }}
+      - run: pnpm build
