@@ -36,7 +36,10 @@ export default async function HomePage() {
           <h1 className="text-2xl font-semibold">{tenant?.legalName ?? 'Condomínio'}</h1>
           <p className="text-sm text-ink-muted">{rolesLabel(roles)}</p>
         </div>
-        <nav aria-label="Conta" className="flex items-center gap-1">
+        <nav aria-label="Conta" className="flex flex-wrap items-center gap-1">
+          {permissions.includes('invitation.create') && <NavLink href="/convites">Convites</NavLink>}
+          {roles.includes('platform_admin') && <NavLink href="/superadmin">Superadmin</NavLink>}
+          <NavLink href="/conta/sessoes">Sessões</NavLink>
           <Link
             href="/selecionar-condominio?trocar=1"
             className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -62,5 +65,16 @@ export default async function HomePage() {
         </ul>
       </section>
     </main>
+  );
+}
+
+function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+    >
+      {children}
+    </Link>
   );
 }

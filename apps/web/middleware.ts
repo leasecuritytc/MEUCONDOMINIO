@@ -36,4 +36,4 @@ export async function middleware(req: NextRequest) {
   }
 }
 
-export const config = { matcher: ['/inicio/:path*', '/selecionar-condominio/:path*'] };
+export const config = { matcher: ['/inicio/:path*', '/selecionar-condominio/:path*', '/convites/:path*', '/superadmin/:path*', '/conta/:path*'] };

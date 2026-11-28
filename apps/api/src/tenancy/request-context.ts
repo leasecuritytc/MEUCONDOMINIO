@@ -25,6 +25,11 @@ export interface RequestContext {
 export interface IdentityContext {
   subject: string;
   acr: AuthLevel;
+  sessionId: string | null;
+  ip: string;
+  userAgent: string;
+  /** Preenchido nas rotas @PlatformAdmin (superadmin conferido + MFA). */
+  platformUserId?: string;
 }
 
 export type TenantSelection =

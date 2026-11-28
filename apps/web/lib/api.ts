@@ -19,3 +19,15 @@ export async function apiGet<T>(path: string): Promise<ApiResult<T>> {
   const error = (await res.json().catch(() => null)) as ApiError | null;
   return { ok: false, status: res.status, error };
 }
+
+/** Chamada pública (sem sessão), ex.: prévia do convite. */
+export async function apiPublicGet<T>(path: string): Promise<ApiResult<T>> {
+  const res = await fetch(`${env.apiUrl()}${path}`, { cache: 'no-store' });
+  if (res.ok) return { ok: true, data: (await res.json()) as T };
+  return { ok: false, status: res.status, error: (await res.json().catch(() => null)) as ApiError | null };
+}
+
+/** Há sessão válida no cookie? (Sem chamar a API.) */
+export async function hasSession(): Promise<boolean> {
+  return Boolean(await unseal<Session>(cookies().get(SESSION_COOKIE)?.value));
+}

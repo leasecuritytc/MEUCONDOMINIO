@@ -62,38 +62,31 @@ export const acceptInvitationRequestSchema = z
     message: 'As senhas não coincidem',
   });
 
-export const cnpjSchema = z.string().refine(isValidCNPJ, 'CNPJ inválido');
+export const cnpjSchema = z.string().trim().refine(isValidCNPJ, 'CNPJ inválido');
 export const cepSchema = z.string().regex(/^\d{5}-?\d{3}$/, 'CEP inválido');
 
 export const tenantOnboardingRequestSchema = z.object({
-  legalName: z.string().trim().min(3).max(200),
+  legalName: z.string().trim().min(3, 'Informe a razão social').max(200, 'Máximo de 200 caracteres'),
   cnpj: cnpjSchema,
-  segment: z.enum(['condominium', 'business']),
-  subtype: z.enum([
-    'vertical',
-    'horizontal',
-    'mixed',
-    'commercial',
-    'allotment',
-    'restaurant',
-    'workshop',
-    'clinic',
-    'retail',
-    'office',
-    'other',
-  ]),
+  segment: z.enum(['condominium', 'business'], { error: 'Escolha o segmento' }),
+  subtype: z.enum(
+    ['vertical', 'horizontal', 'mixed', 'commercial', 'allotment', 'restaurant', 'workshop', 'clinic', 'retail', 'office', 'other'],
+    { error: 'Escolha o tipo' },
+  ),
   address: z.object({
     cep: cepSchema,
-    street: z.string().min(2),
-    number: z.string().min(1),
-    city: z.string().min(2),
-    uf: z.string().length(2),
+    street: z.string().trim().min(2, 'Informe o logradouro'),
+    number: z.string().trim().min(1, 'Informe o número'),
+    city: z.string().trim().min(2, 'Informe a cidade'),
+    uf: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, 'UF com 2 letras'),
+    neighborhood: z.string().trim().max(120).optional(),
+    complement: z.string().trim().max(120).optional(),
   }),
-  contractedUnits: z.number().int().positive(),
+  contractedUnits: z.number({ error: 'Informe a quantidade' }).int('Use um número inteiro').positive('Informe pelo menos 1 unidade').max(100000),
   syndic: z.object({
-    email: z.string().regex(EMAIL_RE, 'E-mail inválido'),
-    displayName: z.string().min(2),
-    mandateEnd: z.iso.date(),
+    email: z.string().trim().toLowerCase().regex(EMAIL_RE, 'E-mail inválido'),
+    displayName: z.string().trim().min(2, 'Informe o nome'),
+    mandateEnd: z.iso.date('Informe a data').refine((d) => d > new Date().toISOString().slice(0, 10), 'O mandato precisa terminar no futuro'),
   }),
 });
 export type TenantOnboardingRequest = z.infer<typeof tenantOnboardingRequestSchema>;
@@ -109,10 +102,13 @@ export const apiErrorCodes = [
   'LOCKED',
   'INVITE_EXPIRED',
   'INVITE_CONSUMED',
+  'INVITE_INVALID',
+  'EMAIL_IN_USE',
   'TENANT_SUSPENDED',
   'VALIDATION',
   'FORBIDDEN',
   'NOT_FOUND',
+  'CONFLICT',
 ] as const;
 export type ApiErrorCode = (typeof apiErrorCodes)[number];
 export interface ApiError {

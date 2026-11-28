@@ -5,7 +5,7 @@ import type { Request } from 'express';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
 import { config } from '../config';
 import { DbService } from '../db/db.service';
-import { NO_TENANT, REQUIRED_PERMISSION } from './decorators';
+import { NO_TENANT, PLATFORM_ADMIN, REQUIRED_PERMISSION } from './decorators';
 import { acrFromClaim, decideAccess, type IdentityContext, type MembershipRow, type RequestContext } from './request-context';
 
 declare module 'express' {
@@ -59,8 +59,25 @@ export class AuthGuard implements CanActivate {
     const acr = acrFromClaim(payload.acr);
 
     const targets = [context.getHandler(), context.getClass()];
+    const base = {
+      subject: payload.sub,
+      acr,
+      sessionId: typeof payload.sid === 'string' ? payload.sid : null,
+      ip: req.ip ?? '',
+      userAgent: req.headers['user-agent'] ?? '',
+    };
+    if (this.reflector.getAllAndOverride<boolean>(PLATFORM_ADMIN, targets)) {
+      const { rows } = await this.db.queryWithoutTenant<{ user_id: string; is_platform_admin: boolean }>(
+        'SELECT user_id, is_platform_admin FROM app.identity_profile($1)',
+        [payload.sub],
+      );
+      if (!rows[0]?.is_platform_admin) throw new ForbiddenException({ code: 'FORBIDDEN', message: MESSAGES.FORBIDDEN });
+      if (acr !== 'aal2') throw new ForbiddenException({ code: 'MFA_REQUIRED', message: MESSAGES.MFA_REQUIRED });
+      req.identity = { ...base, platformUserId: rows[0].user_id };
+      return true;
+    }
     if (this.reflector.getAllAndOverride<boolean>(NO_TENANT, targets)) {
-      req.identity = { subject: payload.sub, acr };
+      req.identity = base;
       return true;
     }
 

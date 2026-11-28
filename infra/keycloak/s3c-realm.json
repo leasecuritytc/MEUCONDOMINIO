@@ -66,6 +66,19 @@
       "clientId": "s3c-api",
       "name": "S3C Condo API",
       "bearerOnly": true
+    },
+    {
+      "clientId": "s3c-api-admin",
+      "name": "S3C Condo API (administração de usuários)",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-only-s3c-api-admin-secret",
+      "attributes": {
+        "access.token.lifespan": "300"
+      }
     }
   ],
   "attributes": {
@@ -207,6 +220,20 @@
       "config": {
         "loa-condition-level": "2",
         "loa-max-age": "0"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-s3c-api-admin",
+      "enabled": true,
+      "serviceAccountClientId": "s3c-api-admin",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "query-users"
+        ]
       }
     }
   ]
