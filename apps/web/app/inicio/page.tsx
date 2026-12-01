@@ -14,6 +14,7 @@ const MODULES: Array<{ title: string; description: string; permission: Permissio
   { title: 'Ocorrências', description: 'Reclamações e solicitações', permission: 'ticket.create' },
   { title: 'Financeiro', description: 'Boletos e prestação de contas', permission: 'finance.read_own' },
   { title: 'Cadastro', description: 'Unidades, moradores, veículos e pets', permission: 'people.read', href: '/cadastro' },
+  { title: 'Colaboradores', description: 'Equipe, funcionários das unidades e terceirizadas', permission: 'staff.read', href: '/colaboradores' },
   { title: 'Manutenções', description: 'Ordens de serviço e preventivas', permission: 'maintenance.manage' },
   { title: 'Auditoria', description: 'Registro imutável de ações', permission: 'audit.read' },
 ];
