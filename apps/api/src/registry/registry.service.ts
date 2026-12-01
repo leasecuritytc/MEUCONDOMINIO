@@ -35,7 +35,7 @@ const UNIQUE_MESSAGES: Record<string, string> = {
   vehicles_plate_uq: 'Esta placa já está cadastrada no condomínio',
 };
 
-function mapPgError(err: unknown): never {
+export function mapPgError(err: unknown): never {
   const e = err as { code?: string; constraint?: string };
   if (e.code === '23505') throw new ConflictException({ code: 'CONFLICT', message: UNIQUE_MESSAGES[e.constraint ?? ''] ?? 'Registro duplicado' });
   if (e.code === '23503') throw new NotFoundException({ code: 'NOT_FOUND', message: 'Registro relacionado não encontrado neste condomínio' });

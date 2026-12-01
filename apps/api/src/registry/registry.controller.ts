@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import {
   endRecordSchema,
+  importRequestSchema,
   occupancyInputSchema,
   personInputSchema,
   petInputSchema,
@@ -14,6 +15,7 @@ import { AuthGuard } from '../tenancy/auth.guard';
 import { Ctx } from '../tenancy/ctx.decorator';
 import { RequirePermission } from '../tenancy/decorators';
 import type { RequestContext } from '../tenancy/request-context';
+import { RegistryImportService } from './import.service';
 import { RegistryService } from './registry.service';
 
 const uuid = new ParseUUIDPipe();
@@ -23,7 +25,25 @@ const optionalUuid = (v: string | undefined) => (v && /^[0-9a-f-]{36}$/i.test(v)
 @Controller('registry')
 @UseGuards(AuthGuard)
 export class RegistryController {
-  constructor(private readonly svc: RegistryService) {}
+  constructor(
+    private readonly svc: RegistryService,
+    private readonly importer: RegistryImportService,
+  ) {}
+
+  // Importação de planilha (E2.4): prévia sem gravar e gravação com o mesmo cálculo.
+  @Post('import/preview')
+  @HttpCode(200)
+  @RequirePermission('structure.write')
+  importPreview(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    return this.importer.preview(ctx, parseBody(importRequestSchema, body));
+  }
+
+  @Post('import')
+  @HttpCode(200)
+  @RequirePermission('structure.write')
+  importApply(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    return this.importer.apply(ctx, parseBody(importRequestSchema, body));
+  }
 
   // Estrutura
   @Get('structures')

@@ -11,3 +11,4 @@ export * from './auth.js';
 export * from './rbac.js';
 export * from './invitations.js';
 export * from './registry.js';
+export * from './import.js';
