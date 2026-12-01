@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 const MODULES: Array<{ title: string; description: string; permission: Permission; href?: string }> = [
   { title: 'Avisos', description: 'Mural e comunicados', permission: 'notice.read', href: '/avisos' },
-  { title: 'Ocorrências', description: 'Reclamações e solicitações', permission: 'ticket.create' },
+  { title: 'Chamados', description: 'Ocorrências, reclamações, sugestões e solicitações', permission: 'ticket.create', href: '/chamados' },
   { title: 'Financeiro', description: 'Boletos e prestação de contas', permission: 'finance.read_own' },
   { title: 'Cadastro', description: 'Unidades, moradores, veículos e pets', permission: 'people.read', href: '/cadastro' },
   { title: 'Minha unidade', description: 'Moradores, veículos, pets e colaboradores do seu lar', permission: 'own_unit.read', href: '/minha-unidade' },

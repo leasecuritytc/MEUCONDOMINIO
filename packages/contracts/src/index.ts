@@ -15,3 +15,4 @@ export * from './import.js';
 export * from './staff.js';
 export * from './household.js';
 export * from './notices.js';
+export * from './tickets.js';
