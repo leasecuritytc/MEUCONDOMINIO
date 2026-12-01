@@ -185,6 +185,8 @@ export const occupancyInputSchema = z
     person: personInputSchema.optional(),
     relation: z.enum(OCCUPANCY_RELATIONS, { error: 'Escolha o vínculo' }),
     isFinancialResponsible: z.boolean().default(false),
+    /** Proprietário que não mora na unidade continua "owner", mas não conta como residente. */
+    isResident: z.boolean().default(true),
     startsOn: z.iso.date('Data inválida').optional(),
   })
   .refine((v) => Boolean(v.personId) !== Boolean(v.person), { message: 'Escolha uma pessoa cadastrada ou cadastre uma nova', path: ['personId'] });
@@ -204,6 +206,7 @@ export interface OccupancyView {
   id: string;
   relation: OccupancyRelation;
   isFinancialResponsible: boolean;
+  isResident: boolean;
   startsOn: string;
   endsOn: string | null;
   endReason: string | null;

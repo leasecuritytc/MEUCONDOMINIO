@@ -2,14 +2,33 @@
 
 import Link from 'next/link';
 import { useMemo, useState, type FormEvent } from 'react';
-import { UNIT_KINDS, UNIT_KIND_LABELS, unitInputSchema, type StructureNode, type UnitListItem } from '@s3c/contracts';
+import { UNIT_KINDS, UNIT_KIND_LABELS, newWord, pluralize, unitInputSchema, type Labels, type StructureNode, type UnitListItem } from '@s3c/contracts';
 import { Dialog } from '@/components/ui/dialog';
 import { Alert, Field, SelectField, buttonPrimary, buttonSecondary, inputClass } from '@/components/ui/field';
 import { bff } from '@/lib/client-api';
 import { intOrUndef, strOrUndef, validate, type FieldErrors } from '@/lib/form';
 import { flattenStructures } from './labels';
 
-export function RegistryBrowser({ structures, initialUnits, canWrite }: { structures: StructureNode[]; initialUnits: UnitListItem[]; canWrite: boolean }) {
+export function RegistryBrowser({
+  structures,
+  initialUnits,
+  canWrite,
+  labels,
+  residents = true,
+  onlyWithoutPayer = false,
+  canUpdateProfile = false,
+}: {
+  structures: StructureNode[];
+  initialUnits: UnitListItem[];
+  canWrite: boolean;
+  labels: Labels;
+  residents?: boolean;
+  onlyWithoutPayer?: boolean;
+  canUpdateProfile?: boolean;
+}) {
+  const unitWord = labels.unit.toLowerCase();
+  const unitsWord = pluralize(labels.unit);
+  const feminine = newWord(labels.unit) === 'Nova';
   const flat = useMemo(() => flattenStructures(structures), [structures]);
   const [units, setUnits] = useState(initialUnits);
   const [filter, setFilter] = useState<string>('');
@@ -20,7 +39,7 @@ export function RegistryBrowser({ structures, initialUnits, canWrite }: { struct
   const [saving, setSaving] = useState(false);
 
   const visible = units.filter(
-    (u) => (!filter || u.structureId === filter) && (!search || u.code.toLowerCase().includes(search.toLowerCase()) || u.financialResponsible?.toLowerCase().includes(search.toLowerCase())),
+    (u) => (!filter || u.structureId === filter) && (!onlyWithoutPayer || (u.active && !u.financialResponsible)) && (!search || u.code.toLowerCase().includes(search.toLowerCase()) || u.financialResponsible?.toLowerCase().includes(search.toLowerCase())),
   );
   const totals = { units: units.length, occupied: units.filter((u) => u.residents > 0).length, vehicles: units.reduce((s, u) => s + u.vehicles, 0) };
 
@@ -57,8 +76,8 @@ export function RegistryBrowser({ structures, initialUnits, canWrite }: { struct
     <div className="space-y-6">
       <dl className="grid grid-cols-3 gap-3">
         {[
-          ['Unidades', totals.units],
-          ['Com moradores', totals.occupied],
+          [unitsWord, totals.units],
+          ...(residents ? [['Com moradores', totals.occupied]] : []),
           ['Veículos', totals.vehicles],
         ].map(([k, v]) => (
           <div key={k} className="rounded-xl bg-surface p-4">
@@ -84,7 +103,7 @@ export function RegistryBrowser({ structures, initialUnits, canWrite }: { struct
         </div>
         <div className="flex-1">
           <label htmlFor="busca-unidade" className="mb-1 block text-sm font-medium">
-            Buscar unidade ou responsável
+            Buscar {unitWord}{residents ? ' ou responsável' : ''}
           </label>
           <input id="busca-unidade" type="search" value={search} onChange={(e) => setSearch(e.target.value)} className={`${inputClass} border-ink-muted/30`} />
         </div>
@@ -97,23 +116,29 @@ export function RegistryBrowser({ structures, initialUnits, canWrite }: { struct
               Importar planilha
             </Link>
             <button type="button" className={buttonPrimary} onClick={() => (setErrors({}), setBanner(null), setOpen(true))}>
-              Nova unidade
+              {feminine ? 'Nova' : 'Novo'} {unitWord}
             </button>
+            <Link href="/cadastro/painel" className={buttonSecondary}>
+              Painel
+            </Link>
+            <Link href="/cadastro/perfil" className={buttonSecondary}>
+              {canUpdateProfile ? 'Perfil e nomes' : 'Perfil'}
+            </Link>
           </div>
         )}
       </div>
 
       {visible.length === 0 ? (
         <p className="rounded-xl bg-surface p-6 text-sm text-ink-muted">
-          {units.length === 0 ? 'Nenhuma unidade cadastrada. Comece pela estrutura e pelo gerador em lote.' : 'Nenhuma unidade encontrada com esses filtros.'}
+          {units.length === 0 ? `Nenhum${feminine ? 'a' : ''} ${unitWord} cadastrad${feminine ? 'a' : 'o'}. Comece pela estrutura e pelo gerador em lote.` : `Nenhum${feminine ? 'a' : ''} ${unitWord} encontrad${feminine ? 'a' : 'o'} com esses filtros.`}
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl bg-surface">
           <table className="w-full min-w-[560px] text-left text-sm">
-            <caption className="sr-only">Unidades do condomínio</caption>
+            <caption className="sr-only">{unitsWord} do condomínio</caption>
             <thead className="border-b border-ink-muted/15 text-ink-muted">
               <tr>
-                <th scope="col" className="p-3 font-medium">Unidade</th>
+                <th scope="col" className="p-3 font-medium">{labels.unit}</th>
                 <th scope="col" className="p-3 font-medium">Local</th>
                 <th scope="col" className="p-3 font-medium">Moradores</th>
                 <th scope="col" className="p-3 font-medium">Veículos</th>
@@ -140,7 +165,7 @@ export function RegistryBrowser({ structures, initialUnits, canWrite }: { struct
         </div>
       )}
 
-      <Dialog open={open} title="Nova unidade" onClose={() => setOpen(false)}>
+      <Dialog open={open} title={`${feminine ? 'Nova' : 'Novo'} ${unitWord}`} onClose={() => setOpen(false)}>
         <form noValidate onSubmit={onCreate} className="space-y-4">
           {banner && <Alert kind="error">{banner}</Alert>}
           <SelectField label="Local" name="structureId" defaultValue={filter} error={errors.structureId}>
@@ -165,7 +190,7 @@ export function RegistryBrowser({ structures, initialUnits, canWrite }: { struct
             <Field label="Vagas" name="parkingSpots" type="number" min={0} defaultValue={0} error={errors.parkingSpots} />
           </div>
           <button type="submit" disabled={saving} aria-busy={saving} className={`${buttonPrimary} w-full`}>
-            {saving ? 'Salvando…' : 'Salvar unidade'}
+            {saving ? 'Salvando…' : `Salvar ${unitWord}`}
           </button>
         </form>
       </Dialog>
