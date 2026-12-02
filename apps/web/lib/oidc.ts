@@ -23,7 +23,7 @@ const endpoints = () => {
 
 export const redirectUri = () => `${env.appUrl()}/api/auth/callback`;
 
-export function authorizationUrl(p: { state: string; nonce: string; challenge: string; loginHint?: string; aal2?: boolean }): string {
+export function authorizationUrl(p: { state: string; nonce: string; challenge: string; loginHint?: string; aal2?: boolean; fresh?: boolean }): string {
   const url = new URL(endpoints().auth);
   url.search = new URLSearchParams({
     client_id: env.oidcClientId(),
@@ -37,6 +37,8 @@ export function authorizationUrl(p: { state: string; nonce: string; challenge: s
     ui_locales: 'pt-BR',
     // Nível de garantia: aal1 = senha; aal2 = senha + TOTP (step-up do MFA, E1.2).
     acr_values: p.aal2 ? 'aal2' : 'aal1',
+    // Step-up de operação sensível: pede senha e código de novo e deixa auth_time recente no token.
+    ...(p.fresh ? { prompt: 'login', max_age: '0' } : {}),
     ...(p.loginHint ? { login_hint: p.loginHint } : {}),
   }).toString();
   return url.toString();

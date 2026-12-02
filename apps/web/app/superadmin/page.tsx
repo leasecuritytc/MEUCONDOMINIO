@@ -33,6 +33,9 @@ export default async function SuperadminPage() {
         <Link href="/superadmin/auditoria" className="inline-flex min-h-[44px] items-center rounded-lg border border-ink-muted/30 px-4 text-sm font-medium hover:border-primary">
           Auditoria
         </Link>
+        <Link href="/superadmin/comissoes" className="inline-flex min-h-[44px] items-center rounded-lg border border-ink-muted/30 px-4 text-sm font-medium hover:border-primary">
+          Comissões
+        </Link>
         <Link href="/superadmin/incidentes" className="inline-flex min-h-[44px] items-center rounded-lg border border-ink-muted/30 px-4 text-sm font-medium hover:border-primary">
           Incidentes
         </Link>

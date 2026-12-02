@@ -90,6 +90,7 @@ export default async function SubscriptionPage() {
               </ul>
               {i.invoiceUrl && <a className="mt-1 inline-block text-sm underline" href={i.invoiceUrl} target="_blank" rel="noreferrer">Abrir boleto ou Pix</a>}
               {i.barcodeLine && <p className="mt-1 break-all text-xs tabular-nums">{i.barcodeLine}</p>}
+              {i.nfseNumber && <p className="mt-1 text-sm">Nota fiscal nº {i.nfseNumber}{i.nfsePdfUrl && <> · <a className="underline" href={i.nfsePdfUrl} target="_blank" rel="noreferrer">PDF</a></>}</p>}
             </li>
           ))}
           {invoices.length === 0 && <li className="text-sm text-ink-muted">Nenhuma fatura ainda.</li>}

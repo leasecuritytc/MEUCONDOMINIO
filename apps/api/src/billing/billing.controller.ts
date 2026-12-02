@@ -1,12 +1,14 @@
 import { Body, Controller, Get, Headers, HttpCode, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
-import { cancelInputSchema, catalogItemInputSchema, contractInputSchema, graceInputSchema, platformAsaasConfigSchema, usageEventSchema } from '@s3c/contracts';
+import { cancelInputSchema, catalogItemInputSchema, reasonSchema, resellerInputSchema, resellerLinkSchema, resellerPixSchema, transferRequestSchema, contractInputSchema, graceInputSchema, platformAsaasConfigSchema, usageEventSchema } from '@s3c/contracts';
 import { parseBody } from '../common/validation';
 import { AuthGuard } from '../tenancy/auth.guard';
 import { Ctx, Identity } from '../tenancy/ctx.decorator';
-import { PlatformAdmin, RequirePermission } from '../tenancy/decorators';
+import { FreshMfa, PlatformAdmin, RequirePermission } from '../tenancy/decorators';
 import type { IdentityContext, RequestContext } from '../tenancy/request-context';
 import { BillingService, type Actor } from './billing.service';
+import { CommissionsService } from './commissions.service';
+import { NfseService } from './nfse.service';
 
 const uuid = new ParseUUIDPipe();
 const cycleSchema = z.object({ cycle: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Ciclo inválido (AAAA-MM)') });
@@ -17,7 +19,20 @@ const actor = (id: IdentityContext): Actor => ({ userId: id.platformUserId!, ip:
 @UseGuards(AuthGuard)
 @PlatformAdmin()
 export class PlatformBillingController {
-  constructor(private readonly svc: BillingService) {}
+  constructor(
+    private readonly svc: BillingService,
+    private readonly nfse: NfseService,
+  ) {}
+
+  @Post('invoices/:invoiceId/nfse')
+  emitNfse(@Identity() id: IdentityContext, @Param('invoiceId', uuid) invoiceId: string) {
+    return this.nfse.emit(actor(id), invoiceId, true);
+  }
+
+  @Post('nfse/run')
+  runNfse(@Identity() id: IdentityContext) {
+    return this.nfse.emitPending(actor(id));
+  }
 
   @Get('overview')
   overview() {
@@ -142,5 +157,77 @@ export class PlatformAsaasWebhookController {
   @HttpCode(200)
   hook(@Headers('asaas-access-token') token: string | undefined, @Body() body: unknown) {
     return this.svc.webhook(token, body);
+  }
+}
+
+/** Comissão de revendedores (superadmin). Repasse e troca de chave Pix exigem MFA confirmado nos últimos 5 minutos. */
+@Controller('platform/commissions')
+@UseGuards(AuthGuard)
+@PlatformAdmin()
+export class PlatformCommissionsController {
+  constructor(private readonly svc: CommissionsService) {}
+
+  @Get('resellers')
+  resellers() {
+    return this.svc.resellers();
+  }
+
+  @Post('resellers')
+  @FreshMfa()
+  createReseller(@Identity() id: IdentityContext, @Body() body: unknown) {
+    return this.svc.createReseller(actor(id), parseBody(resellerInputSchema, body));
+  }
+
+  @Post('resellers/:id/pix')
+  @HttpCode(204)
+  @FreshMfa()
+  changePix(@Identity() id: IdentityContext, @Param('id', uuid) rid: string, @Body() body: unknown) {
+    return this.svc.changePix(actor(id), rid, parseBody(resellerPixSchema, body));
+  }
+
+  @Post('resellers/:id/end')
+  @HttpCode(204)
+  endReseller(@Identity() id: IdentityContext, @Param('id', uuid) rid: string, @Body() body: unknown) {
+    return this.svc.endReseller(actor(id), rid, parseBody(reasonSchema, body).reason);
+  }
+
+  @Post('resellers/:id/tenants')
+  @HttpCode(204)
+  link(@Identity() id: IdentityContext, @Param('id', uuid) rid: string, @Body() body: unknown) {
+    const b = parseBody(resellerLinkSchema, body);
+    return this.svc.link(actor(id), rid, b.tenantId, b.commissionBp);
+  }
+
+  @Post('links/:linkId/end')
+  @HttpCode(204)
+  endLink(@Identity() id: IdentityContext, @Param('linkId', uuid) linkId: string, @Body() body: unknown) {
+    return this.svc.endLink(actor(id), linkId, parseBody(reasonSchema, body).reason);
+  }
+
+  @Post('accrue')
+  accrue(@Identity() id: IdentityContext) {
+    return this.svc.accrueAll(actor(id));
+  }
+
+  @Get('transfers')
+  transfers() {
+    return this.svc.transfers();
+  }
+
+  @Post('transfers')
+  propose(@Identity() id: IdentityContext, @Body() body: unknown) {
+    return this.svc.propose(actor(id), parseBody(transferRequestSchema, body).resellerId);
+  }
+
+  @Post('transfers/:id/approve')
+  @FreshMfa()
+  approve(@Identity() id: IdentityContext, @Param('id', uuid) tid: string) {
+    return this.svc.approve(actor(id), tid);
+  }
+
+  @Post('transfers/:id/cancel')
+  @HttpCode(204)
+  cancel(@Identity() id: IdentityContext, @Param('id', uuid) tid: string, @Body() body: unknown) {
+    return this.svc.cancel(actor(id), tid, parseBody(reasonSchema, body).reason);
   }
 }

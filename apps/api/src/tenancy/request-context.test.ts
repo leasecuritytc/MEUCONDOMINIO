@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Role } from '@s3c/contracts';
-import { acrFromClaim, decideAccess, selectTenant, type MembershipRow } from './request-context';
+import { acrFromClaim, decideAccess, isFreshAuth, selectTenant, type MembershipRow } from './request-context';
 
 const m = (tenant_id: string, roles: Role[] = ['syndic']): MembershipRow => ({
   user_id: 'u',
@@ -66,5 +66,17 @@ describe('decideAccess (MFA por papel e RBAC)', () => {
     expect(acrFromClaim('aal2')).toBe('aal2');
     expect(acrFromClaim('1')).toBe('aal1');
     expect(acrFromClaim(undefined)).toBe('aal1');
+  });
+});
+
+describe('step-up (autenticação recente)', () => {
+  const now = 1_800_000_000;
+  it('aceita até 5 minutos', () => {
+    expect(isFreshAuth(now - 299, now)).toBe(true);
+    expect(isFreshAuth(now - 301, now)).toBe(false);
+  });
+  it('sem auth_time ou do futuro distante não vale', () => {
+    expect(isFreshAuth(undefined, now)).toBe(false);
+    expect(isFreshAuth(now + 3600, now)).toBe(false);
   });
 });

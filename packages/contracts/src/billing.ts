@@ -218,7 +218,7 @@ export interface ContractView {
 }
 export interface InvoiceView {
   id: string; tenantId: string; tenantName?: string; kind: 'monthly' | 'complement'; cycle: string; dueDate: string; status: InvoiceStatus; totalCents: number; lines: InvoiceLine[];
-  invoiceUrl: string | null; bankSlipUrl: string | null; barcodeLine: string | null; pixPayload: string | null; paidAt: string | null; nfseStatus: string; issueError: string | null; cancelReason: string | null;
+  invoiceUrl: string | null; bankSlipUrl: string | null; barcodeLine: string | null; pixPayload: string | null; paidAt: string | null; nfseStatus: string; nfseNumber: string | null; nfsePdfUrl: string | null; nfseError: string | null; issueError: string | null; cancelReason: string | null;
 }
 export interface SubscriptionView {
   status: SubscriptionStatus; trialEndsOn: string | null; graceUntil: string | null; graceReason: string | null; contract: ContractView | null; entitlements: string[]; activeUnits: number; unitsAlert: boolean;

@@ -28,8 +28,16 @@ export interface IdentityContext {
   sessionId: string | null;
   ip: string;
   userAgent: string;
+  /** Momento (epoch, s) da última autenticação completa (claim auth_time). */
+  authTime?: number;
   /** Preenchido nas rotas @PlatformAdmin (superadmin conferido + MFA). */
   platformUserId?: string;
+}
+
+/** Step-up: a autenticação com segundo fator precisa ser recente (padrão: 5 minutos). */
+export const STEP_UP_MAX_AGE_S = 300;
+export function isFreshAuth(authTime: number | undefined, nowS = Math.floor(Date.now() / 1000), maxAge = STEP_UP_MAX_AGE_S): boolean {
+  return typeof authTime === 'number' && Number.isFinite(authTime) && authTime <= nowS + 60 && nowS - authTime <= maxAge;
 }
 
 export type TenantSelection =
