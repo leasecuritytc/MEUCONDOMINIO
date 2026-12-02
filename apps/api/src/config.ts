@@ -11,8 +11,13 @@ export const config = {
   platformDatabaseUrl: () => required('DATABASE_PLATFORM_URL'),
   oidcIssuer: () => required('OIDC_ISSUER'),
   oidcAudience: () => required('OIDC_AUDIENCE'),
-  /** Base da API de administração do Keycloak, derivada do emissor (…/realms/x → …/admin/realms/x). */
-  keycloakAdminBase: () => required('OIDC_ISSUER').replace('/realms/', '/admin/realms/'),
+  /**
+   * Endereço do realm para chamadas servidor→servidor (chaves, token, administração). Opcional: em Docker o
+   * emissor dos tokens é o endereço público (localhost:8080), mas o contêiner alcança o Keycloak por outro nome.
+   */
+  oidcInternalBase: () => (process.env.OIDC_INTERNAL_URL || required('OIDC_ISSUER')).replace(/\/$/, ''),
+  /** Base da API de administração do Keycloak (…/realms/x → …/admin/realms/x). */
+  keycloakAdminBase: () => config.oidcInternalBase().replace('/realms/', '/admin/realms/'),
   keycloakAdminClientId: () => process.env.KEYCLOAK_ADMIN_CLIENT_ID ?? 's3c-api-admin',
   keycloakAdminClientSecret: () => required('KEYCLOAK_ADMIN_CLIENT_SECRET'),
   /** URL pública do web, para montar o link do convite. */

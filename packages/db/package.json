@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "migrate": "node scripts/migrate.mjs",
+    "migrate": "node --env-file-if-exists=../../.env scripts/migrate.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node --env-file-if-exists=../../.env scripts/seed.mjs"
   },
   "dependencies": {
     "pg": "8.23.1"

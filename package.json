@@ -13,7 +13,12 @@
     "db:migrate": "pnpm --filter @s3c/db migrate",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d",
     "infra:down": "docker compose -f infra/docker-compose.yml down",
-    "db:seed": "pnpm --filter @s3c/db seed"
+    "db:seed": "pnpm --filter @s3c/db seed",
+    "db:seed:demo": "pnpm --filter @s3c/api seed:demo",
+    "staging:up": "docker compose -f infra/staging/docker-compose.yml up -d --build",
+    "staging:down": "docker compose -f infra/staging/docker-compose.yml down",
+    "staging:reset": "docker compose -f infra/staging/docker-compose.yml down -v",
+    "staging:logs": "docker compose -f infra/staging/docker-compose.yml logs -f api web"
   },
   "devDependencies": {
     "turbo": "2.11.13",

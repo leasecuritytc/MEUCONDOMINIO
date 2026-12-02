@@ -9,7 +9,13 @@
       "enabled": true,
       "firstName": "Superadmin",
       "lastName": "SECURITY3C",
-      "credentials": [{ "type": "password", "value": "Superadmin-dev-123", "temporary": false }]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Superadmin-dev-123",
+          "temporary": false
+        }
+      ]
     },
     {
       "id": "0b6f1c1e-0000-4000-8000-000000000002",
@@ -19,7 +25,13 @@
       "enabled": true,
       "firstName": "Ana",
       "lastName": "Síndica",
-      "credentials": [{ "type": "password", "value": "Sindica-dev-123", "temporary": false }]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Sindica-dev-123",
+          "temporary": false
+        }
+      ]
     },
     {
       "id": "0b6f1c1e-0000-4000-8000-000000000003",
@@ -29,7 +41,61 @@
       "enabled": true,
       "firstName": "Bruno",
       "lastName": "Morador",
-      "credentials": [{ "type": "password", "value": "Morador-dev-123", "temporary": false }]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Morador-dev-123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "0b6f1c1e-0000-4000-8000-000000000004",
+      "username": "inquilina@s3c.local",
+      "email": "inquilina@s3c.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Carla",
+      "lastName": "Inquilina",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Inquilina-dev-123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "0b6f1c1e-0000-4000-8000-000000000005",
+      "username": "zelador@s3c.local",
+      "email": "zelador@s3c.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Diego",
+      "lastName": "Zelador",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Zelador-dev-123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "0b6f1c1e-0000-4000-8000-000000000006",
+      "username": "prestador@s3c.local",
+      "email": "prestador@s3c.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Elton",
+      "lastName": "Prestador",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Prestador-dev-123",
+          "temporary": false
+        }
+      ]
     }
   ]
 }
