@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CATALOG_KIND_LABELS, entitlementsFor, type CatalogKind, type ContractView, type InvoiceView, type PlatformTenantListItem } from '@s3c/contracts';
+import { CATALOG_KIND_LABELS, entitlementsFor, type CatalogKind, type ContractView, type InvoiceView, type PlatformTenantListItem, formatDateBR } from '@s3c/contracts';
 import { PageHeader } from '@/components/shell/page-header';
 import { ContractForm, GraceForm, ReasonButton } from '@/components/billing/forms';
 import { InvBadge, bp, brl, day } from '@/components/billing/common';
@@ -39,7 +39,7 @@ export default async function TenantBillingPage({ params }: { params: { tenantId
             ))}
           </ul>
           <p className="mt-1 text-sm text-ink-muted">Libera: {entitlementsFor(cur.items).join(', ') || 'nada além do básico'}</p>
-          <p className="text-sm">{cur.acceptedAt ? `Aceito por ${cur.acceptedByName} em ${new Date(cur.acceptedAt).toLocaleDateString('pt-BR')}` : 'Aguardando o aceite do síndico'}</p>
+          <p className="text-sm">{cur.acceptedAt ? `Aceito por ${cur.acceptedByName} em ${formatDateBR(cur.acceptedAt)}` : 'Aguardando o aceite do síndico'}</p>
         </section>
       )}
       <ContractForm tenantId={params.tenantId} catalog={options} isFirst={!cur} defaults={{ units: cur?.unitsContracted ?? t.contractedUnits, discountBp: cur?.discountBp ?? 0, billingDay: cur?.billingDay ?? 10, codes: cur?.items.map((i) => i.code) ?? [] }} />
@@ -54,7 +54,7 @@ export default async function TenantBillingPage({ params }: { params: { tenantId
         <h2 id="hist" className="mb-2 text-lg font-semibold">Histórico de versões</h2>
         <ul className="space-y-1 text-sm">
           {contracts.map((c) => (
-            <li key={c.version}>Versão {c.version}: {c.unitsContracted} unidades, {c.items.length} itens, criada em {new Date(c.createdAt).toLocaleDateString('pt-BR')}{c.current ? ' (vigente)' : ''}</li>
+            <li key={c.version}>Versão {c.version}: {c.unitsContracted} unidades, {c.items.length} itens, criada em {formatDateBR(c.createdAt)}{c.current ? ' (vigente)' : ''}</li>
           ))}
         </ul>
       </section>

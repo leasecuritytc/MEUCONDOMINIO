@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { WO_STATUS_LABELS, type AssignedWorkOrder, type CurrentTenantResponse } from '@s3c/contracts';
+import { WO_STATUS_LABELS, type AssignedWorkOrder, type CurrentTenantResponse, formatDateTimeBR } from '@s3c/contracts';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
@@ -29,7 +29,7 @@ export default async function MyWorkOrdersPage() {
             <p className="text-sm text-ink-muted">
               {WO_STATUS_LABELS[w.status]}
               {w.assetName ? ` · ${w.assetName}` : ''}
-              {w.scheduledFor ? ` · visita ${new Date(w.scheduledFor).toLocaleString('pt-BR')}` : ''}
+              {w.scheduledFor ? ` · visita ${formatDateTimeBR(w.scheduledFor)}` : ''}
             </p>
           </li>
         ))}

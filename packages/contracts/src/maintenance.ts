@@ -412,3 +412,26 @@ export interface AssignedWorkOrder {
 /** Estados em que o executante age; depois de concluída só a gestão decide (aceitar ou recusar). */
 export const ASSIGNEE_ACTIVE_STATUSES: readonly WorkOrderStatus[] = ['scheduled', 'in_progress', 'on_hold', 'rejected'];
 export interface AssigneeOption { userId: string; name: string; roles: Role[] }
+
+// ---------- Histórico da OS ----------
+
+export const WO_EVENT_LABELS: Record<string, string> = {
+  created: 'OS aberta',
+  draft: 'Rascunho criado',
+  assigned: 'Atribuída ao responsável',
+  unassigned: 'Responsável retirado',
+  comment: 'Observação',
+  checklist: 'Checklist atualizado',
+  quote_added: 'Cotação registrada',
+  quote_selected: 'Cotação escolhida',
+  cancelled: 'OS cancelada',
+  status_changed: 'Situação alterada',
+};
+
+/** Texto do evento do histórico em português: "Situação: Agendada", "Atribuída ao responsável", "Observação: …". */
+export function describeWorkOrderEvent(e: { kind: string; to?: string | null; note?: string | null }): string {
+  const base =
+    e.kind === 'status_changed' && e.to ? `Situação: ${WO_STATUS_LABELS[e.to as WorkOrderStatus] ?? e.to}` : (WO_EVENT_LABELS[e.kind] ?? 'Atualização');
+  const showNote = e.note && e.kind !== 'quote_added' && e.kind !== 'quote_selected';
+  return showNote ? `${base}: ${e.note}` : base;
+}

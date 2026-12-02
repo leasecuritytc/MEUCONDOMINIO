@@ -85,12 +85,12 @@ Legenda dos perfis: **SA** superadmin · **SÍN** síndica · **MOR** morador (T
 | # | Perfil | Passos | Resultado esperado |
 |---|---|---|---|
 | 6.1 | SÍN | Manutenção | KPIs; 1 documento vencendo em 60 dias (AVCB) |
-| 6.2 | SÍN | Ordens de serviço | OS 1 elevador (em cotação, ligada ao chamado #1), OS 2 portão (agendada, prestador), OS 3 lâmpadas (agendada, zelador), OS 4 e 5 preventivas geradas pelos planos |
+| 6.2 | SÍN | Ordens de serviço | OS 1 elevador (em cotação, ligada ao chamado #1), OS 2 portão (agendada, prestador), OS 3 lâmpadas (aprovada, atribuída ao zelador), OS 4 e 5 preventivas geradas pelos planos |
 | 6.3 | SÍN | OS 1: escolher a cotação de R$ 3.800,00, enviar para aprovação e aprovar | Acima de R$ 2.000 exige 2 cotações (já tem); abaixo de R$ 10.000 a síndica aprova sozinha |
 | 6.4 | SÍN | Nova OS de R$ 15.000 | Pede registro do conselho para aprovar |
-| 6.5 | PRE | Minhas OS › OS 2 | Vê só a OS dele, **sem valores**; inicia, marca checklist, registra observação e conclui |
+| 6.5 | PRE | Minhas OS › OS 2 | Vê só a OS dele, **sem valores**; histórico em português e horário de Brasília; inicia, marca checklist, registra observação e conclui |
 | 6.6 | SÍN | OS 2 concluída: aceitar com nota 5 | Nota aparece no fornecedor Faísca |
-| 6.7 | ZEL | Minhas OS | Vê a OS 3 (lâmpadas) |
+| 6.7 | ZEL | Minhas OS | Vê a OS 3 (lâmpadas) como Aprovada, com o aviso de que a visita ainda será agendada; pode registrar observação |
 | 6.8 | MOR | Manutenções programadas | Vê as manutenções de áreas comuns visíveis ao morador (portão), sem valores |
 | 6.9 | SÍN | Conformidade: cadastrar laudo do SPDA vencido | Aparece como vencido no topo e nos KPIs |
 

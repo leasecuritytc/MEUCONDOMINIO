@@ -299,8 +299,7 @@ async function main(): Promise<void> {
     const wo3 = await maintenance.create(sindica, workOrderInputSchema.parse({ origin: 'improvement', title: 'Trocar lâmpadas do hall da Torre B', priority: 'low', estimatedCents: 15_000 }));
     await maintenance.submit(sindica, wo3.id, 15_000);
     await maintenance.approve(sindica, wo3.id, { note: null });
-    // Agendada: a lista "Minhas OS" só mostra OS a partir de agendada (OS aprovada e atribuída não aparece; ver PROBLEMAS).
-    await maintenance.schedule(sindica, wo3.id, { supplierId: eletr.id, scheduledFor: addDays(2).toISOString() });
+    // Aprovada e atribuída, ainda sem data: o zelador já vê em "Minhas OS" e aguarda o agendamento.
     await maintenance.assign(sindica, wo3.id, U.zelador);
 
     // ---------- M13 Billing da plataforma (conta SECURITY3C em modo mock) ----------

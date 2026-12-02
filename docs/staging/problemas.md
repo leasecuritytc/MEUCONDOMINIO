@@ -10,15 +10,14 @@ Levantados em 02/12/2026 ao subir a pilha completa (PRs #1 a #14) e percorrer as
 | C2 | **API e web não funcionavam em contêiner:** o emissor do token (`localhost:8080`) era usado também para o servidor buscar chaves e trocar o código, e dentro do contêiner `localhost` não é o Keycloak | Variável opcional `OIDC_INTERNAL_URL` para chamadas servidor→servidor (API e web). Sem ela, tudo segue como antes |
 | C3 | `pnpm db:migrate` e `pnpm db:seed` não liam o `.env`, ao contrário do que o README indicava | Os scripts passam a ler o `.env` da raiz quando existir |
 | C4 | Imagem do Keycloak só no quay.io, que nem toda rede libera | Compose usa a mesma imagem oficial pelo Docker Hub (`keycloak/keycloak:26.0.7`) |
+| C5 | **Horário sem fuso:** 11 pontos do web formatavam data sem `timeZone`; com o servidor em UTC (padrão na nuvem) mostravam 3 horas a mais (ex.: visita às 12:11 em vez de 09:11; auditoria do superadmin) | Formatadores únicos `formatDateTimeBR`, `formatDateBR` e `formatDayBR` em `@s3c/contracts`, sempre em `America/Sao_Paulo`, com teste. Conferido com o servidor do web em UTC |
+| C6 | **OS aprovada e atribuída sumia para quem recebeu:** "Minhas OS" só listava a partir de "agendada" | A lista inclui OS aprovada, com o aviso de que a administração ainda vai marcar a visita (dá para registrar observações) |
+| C7 | Histórico da OS mostrava códigos internos ("assigned", "status_changed") e horários com segundos | `describeWorkOrderEvent` traduz cada evento ("Atribuída ao responsável", "Situação: Agendada", "Observação: …"), usado na tela do prestador e na da gestão, com teste |
+| C8 | O build do web baixava a fonte Inter do Google Fonts e falhava sem esse acesso | Fonte servida do próprio app (`next/font/local` + `@fontsource-variable/inter`, licença OFL). A imagem Docker agora compila sem acesso ao Google |
 
-## Abertos (para corrigir antes do primeiro cliente)
+## Abertos
 
-| # | Gravidade | Onde | Problema | Sugestão |
-|---|---|---|---|---|
-| P1 | Média | Várias telas | **Horário sem fuso:** 11 pontos formatam data com `toLocaleString('pt-BR')` sem `timeZone`. Em servidor com relógio em UTC (padrão na nuvem) mostram 3 horas a mais. Ex.: "Minhas OS" mostrava visita às 12:11 quando o correto era 09:11; a auditoria do superadmin também. Arquivos: `app/minhas-os/page.tsx`, `app/minhas-os/[id]/page.tsx`, `app/superadmin/auditoria/page.tsx`, `app/superadmin/billing/[tenantId]/page.tsx`, `app/assinatura/page.tsx`, `components/household/household-panel.tsx`, `components/registry/unit-sheet.tsx`, `components/registry/import-wizard.tsx` | Um formatador único com `timeZone: 'America/Sao_Paulo'` (já existe em `sessions-list.tsx`). No staging foi contornado com `TZ=America/Sao_Paulo` nos contêineres |
-| P2 | Média | Manutenção | **OS aprovada e atribuída some para quem foi atribuído:** a síndica consegue atribuir uma OS aprovada (ainda sem agenda), mas "Minhas OS" só lista a partir de "agendada". O zelador ou prestador não vê o que recebeu | Listar também `approved` em `assignedList`, ou só permitir atribuir depois de agendar |
-| P3 | Baixa | Minhas OS (prestador) | O histórico mostra códigos internos ("assigned", "status_changed") e horários com segundos | Traduzir os tipos de evento ("Atribuída", "Mudou de situação") e formatar sem segundos |
-| P4 | Baixa | Build | O build do web baixa a fonte Inter do Google Fonts (`next/font/google`). Sem acesso a `fonts.googleapis.com` (rede corporativa, CI isolado) o build falha | Servir a fonte localmente (`next/font/local`) |
+Nenhum problema aberto encontrado nesta rodada. Os achados do seu teste pelo [roteiro](roteiro-de-teste.md) entram aqui.
 
 ## Pendências que dependem de você
 

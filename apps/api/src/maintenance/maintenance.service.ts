@@ -10,6 +10,7 @@ import {
   addInterval,
   canApproveWorkOrder,
   canTransition,
+  describeWorkOrderEvent,
   documentStatus,
   dueOccurrences,
   maskCPF,
@@ -645,7 +646,7 @@ export class MaintenanceService {
 
   async assignedList(ctx: RequestContext): Promise<AssignedWorkOrder[]> {
     return this.tx(ctx, async (tx) => {
-      const { rows } = await tx.query<WoRow>(`${WO_SELECT} WHERE w.assignee_user_id=$1 AND w.status IN ('scheduled','in_progress','on_hold','rejected','completed') ORDER BY (w.status='completed'), w.scheduled_for NULLS LAST, w.created_at`, [ctx.userId]);
+      const { rows } = await tx.query<WoRow>(`${WO_SELECT} WHERE w.assignee_user_id=$1 AND w.status IN ('approved','scheduled','in_progress','on_hold','rejected','completed') ORDER BY (w.status='completed'), w.scheduled_for NULLS LAST, w.created_at`, [ctx.userId]);
       return rows.map((r) => this.toAssigned(r, []));
     });
   }
@@ -657,12 +658,12 @@ export class MaintenanceService {
   async assignedDetail(ctx: RequestContext, id: string): Promise<AssignedWorkOrder> {
     return this.tx(ctx, async (tx) => {
       const r = await this.mine(tx, ctx, id);
-      const ev = await tx.query<{ created_at: Date; kind: string; note: string | null; name: string | null }>(
-        `SELECT e.created_at, e.kind, e.note, u.display_name AS name FROM app.work_order_events e LEFT JOIN app.users u ON u.id = e.actor_user_id
+      const ev = await tx.query<{ created_at: Date; kind: string; to_status: string | null; note: string | null; name: string | null }>(
+        `SELECT e.created_at, e.kind, e.to_status, e.note, u.display_name AS name FROM app.work_order_events e LEFT JOIN app.users u ON u.id = e.actor_user_id
           WHERE e.work_order_id=$1 AND e.kind IN ('comment','status_changed','checklist','assigned') ORDER BY e.created_at DESC LIMIT 50`,
         [id],
       );
-      return this.toAssigned(r, ev.rows.map((e) => ({ at: e.created_at.toISOString(), actor: e.name, kind: e.kind, text: e.note })));
+      return this.toAssigned(r, ev.rows.map((e) => ({ at: e.created_at.toISOString(), actor: e.name, kind: e.kind, text: describeWorkOrderEvent({ kind: e.kind, to: e.to_status, note: e.note }) })));
     });
   }
 
