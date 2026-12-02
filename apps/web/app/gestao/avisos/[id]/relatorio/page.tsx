@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-import type { CurrentTenantResponse, NoticeReport } from '@s3c/contracts';
+import { DELIVERY_CHANNEL_LABELS, SKIP_REASON_LABELS, type CurrentTenantResponse, type DeliverySummary, type NoticeReport, type SkipReason } from '@s3c/contracts';
+import { RetryDeliveries } from '@/components/notices/retry-deliveries';
 import { formatDateTime } from '@/components/notices/badges';
 import { PageHeader } from '@/components/shell/page-header';
 import { Alert } from '@/components/ui/field';
@@ -16,6 +17,8 @@ export default async function NoticeReportPage({ params, searchParams }: { param
   const r = await apiGet<NoticeReport>(`/notices/${params.id}/report`);
   if (!r.ok) notFound();
   const d = r.data;
+  const dl = await apiGet<DeliverySummary[]>(`/notices/${params.id}/deliveries`);
+  const deliveries = dl.ok ? dl.data : [];
   const done = d.requiresAck ? d.acknowledged : d.opened;
   const kpis: [string, number][] = [
     ['Destinatários', d.recipients],
@@ -46,6 +49,23 @@ export default async function NoticeReportPage({ params, searchParams }: { param
       <p className="mb-6 text-sm">
         {done} de {d.recipients} {d.requiresAck ? 'deram ciência' : 'leram'}
       </p>
+      {deliveries.length > 0 && (
+        <section aria-labelledby="canais" className="mb-6">
+          <h2 id="canais" className="mb-2 font-semibold">Entrega pelos outros canais</h2>
+          <ul className="divide-y divide-ink-muted/15 rounded-xl border border-ink-muted/20 bg-surface">
+            {deliveries.map((c) => (
+              <li key={c.channel} className="px-4 py-3 text-sm">
+                <p className="font-medium">{DELIVERY_CHANNEL_LABELS[c.channel]}</p>
+                <p className="text-ink-muted">
+                  {c.sent} enviados{c.queued ? `, ${c.queued} na fila` : ''}{c.failed ? `, ${c.failed} com falha` : ''}{c.skipped ? `, ${c.skipped} não enviados` : ''}
+                </p>
+                {c.skipped > 0 && <p className="text-xs text-ink-muted">{(Object.entries(c.reasons) as [SkipReason, number][]).map(([k, n]) => `${SKIP_REASON_LABELS[k]}: ${n}`).join(' · ')}</p>}
+              </li>
+            ))}
+          </ul>
+          {deliveries.some((c) => c.failed > 0) && <RetryDeliveries noticeId={d.noticeId} />}
+        </section>
+      )}
       <section aria-labelledby="pendentes">
         <h2 id="pendentes" className="mb-2 font-semibold">
           {d.requiresAck ? 'Pendentes de ciência' : 'Ainda não abriram'} ({d.pending.length})

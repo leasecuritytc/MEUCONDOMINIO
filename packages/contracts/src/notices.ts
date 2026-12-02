@@ -2,14 +2,14 @@ import { z } from 'zod';
 import { STAFF_FUNCTIONS } from './staff.js';
 
 /**
- * Quadro de avisos (M03, sprint S5). Nesta entrega o canal é o mural (in_app); push, e-mail,
- * WhatsApp e SMS entram na fase 2 e já cabem no modelo (`channels`).
+ * Quadro de avisos (M03, sprint S5). O mural (in_app) é sempre usado; push, e-mail, WhatsApp e SMS são a fase 2
+ * (ver channels.ts), hoje com adaptadores simulados até haver credenciais reais.
  */
 
 export const NOTICE_CHANNELS = ['in_app', 'push', 'email', 'whatsapp', 'sms'] as const;
 export type NoticeChannel = (typeof NOTICE_CHANNELS)[number];
 /** Canais com entrega implementada. */
-export const ACTIVE_CHANNELS: readonly NoticeChannel[] = ['in_app'];
+export const ACTIVE_CHANNELS: readonly NoticeChannel[] = ['in_app', 'push', 'email', 'whatsapp', 'sms'];
 
 export const NOTICE_CATEGORIES = ['general', 'maintenance', 'financial', 'security', 'event', 'assembly', 'rule'] as const;
 export type NoticeCategory = (typeof NOTICE_CATEGORIES)[number];

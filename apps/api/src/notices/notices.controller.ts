@@ -1,21 +1,26 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
-import { archiveNoticeSchema, audienceListSchema, noticeInputSchema, noticeUpdateSchema, publishNoticeSchema, scheduleNoticeSchema } from '@s3c/contracts';
+import { channelPrefsSchema, archiveNoticeSchema, audienceListSchema, noticeInputSchema, noticeUpdateSchema, publishNoticeSchema, scheduleNoticeSchema } from '@s3c/contracts';
 import { z } from 'zod';
 import { parseBody } from '../common/validation';
 import { AuthGuard } from '../tenancy/auth.guard';
 import { Ctx } from '../tenancy/ctx.decorator';
 import { RequirePermission } from '../tenancy/decorators';
 import type { RequestContext } from '../tenancy/request-context';
+import { ChannelsService } from './channels.service';
 import { NoticesService } from './notices.service';
 
 const uuid = new ParseUUIDPipe();
+const pushSchema = z.object({ endpoint: z.string().min(10).max(600), p256dh: z.string().max(200).optional(), auth: z.string().max(100).optional() });
 const previewSchema = z.object({ audience: audienceListSchema });
 
 /** Quadro de avisos (M03). Leitura e ciência: notice.read; gestão: notice.publish. Rotas fixas antes de ":id". */
 @Controller('notices')
 @UseGuards(AuthGuard)
 export class NoticesController {
-  constructor(private readonly svc: NoticesService) {}
+  constructor(
+    private readonly svc: NoticesService,
+    private readonly channels: ChannelsService,
+  ) {}
 
   @Get()
   @RequirePermission('notice.read')
@@ -46,6 +51,33 @@ export class NoticesController {
   @RequirePermission('notice.publish')
   create(@Ctx() ctx: RequestContext, @Body() body: unknown) {
     return this.svc.create(ctx, parseBody(noticeInputSchema, body));
+  }
+
+  @Get('preferences')
+  @RequirePermission('notice.read')
+  prefs(@Ctx() ctx: RequestContext) {
+    return this.channels.myPrefs(ctx);
+  }
+
+  @Post('preferences')
+  @HttpCode(204)
+  @RequirePermission('notice.read')
+  savePrefs(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    return this.channels.savePrefs(ctx, parseBody(channelPrefsSchema, body));
+  }
+
+  @Post('push-subscription')
+  @HttpCode(204)
+  @RequirePermission('notice.read')
+  pushOn(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    return this.channels.registerPush(ctx, parseBody(pushSchema, body));
+  }
+
+  @Post('push-subscription/revoke')
+  @HttpCode(204)
+  @RequirePermission('notice.read')
+  pushOff(@Ctx() ctx: RequestContext) {
+    return this.channels.revokePush(ctx);
   }
 
   @Get(':id')
@@ -100,5 +132,17 @@ export class NoticesController {
   @RequirePermission('notice.publish')
   report(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
     return this.svc.report(ctx, id);
+  }
+
+  @Get(':id/deliveries')
+  @RequirePermission('notice.publish')
+  deliveries(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    return this.channels.summary(ctx, id);
+  }
+
+  @Post(':id/deliveries/retry')
+  @RequirePermission('notice.publish')
+  retry(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    return this.channels.retry(ctx, id);
   }
 }

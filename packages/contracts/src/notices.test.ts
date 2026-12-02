@@ -24,9 +24,10 @@ describe('aviso: validação', () => {
     expect(noticeInputSchema.safeParse({ ...base, audience: [{ kind: 'units', unitIds: [] }] }).success).toBe(false);
     expect(noticeInputSchema.safeParse({ ...base, audience: [{ kind: 'structures', structureIds: ['9b0a7b0e-6f4e-4b53-8c5e-5f1f3f1f3f1f'] }] }).success).toBe(true);
   });
-  it('só o canal do mural está disponível por enquanto', () => {
-    expect(noticeInputSchema.safeParse({ ...base, channels: ['in_app', 'whatsapp'] }).success).toBe(false);
+  it('o mural é obrigatório e os demais canais são aceitos (fase 2)', () => {
+    expect(noticeInputSchema.safeParse({ ...base, channels: ['in_app', 'whatsapp', 'email', 'push', 'sms'] }).success).toBe(true);
     expect(noticeInputSchema.safeParse({ ...base, channels: ['whatsapp'] }).success).toBe(false);
+    expect(noticeInputSchema.safeParse({ ...base, channels: ['in_app', 'telegram'] }).success).toBe(false);
   });
 });
 
