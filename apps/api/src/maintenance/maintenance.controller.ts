@@ -1,6 +1,7 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import {
   PLAN_TEMPLATES,
+  visitSchema,
   WO_ORIGINS,
   WO_STATUSES,
   acceptSchema,
@@ -270,41 +271,60 @@ export class MaintenanceController {
   assignedDetail(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
     return this.svc.assignedDetail(ctx, id);
   }
+  // Todas as ações abaixo aceitam o cabeçalho Idempotency-Key (uuid): o app de campo reenvia o que ficou sem sinal sem duplicar.
   @Post('assigned/:id/start')
   @HttpCode(204)
   @RequirePermission('maintenance.assigned')
-  assignedStart(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
-    return this.svc.assignedStart(ctx, id);
+  assignedStart(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Headers('idempotency-key') key?: string) {
+    return this.svc.once(ctx, key, () => this.svc.assignedStart(ctx, id));
   }
   @Post('assigned/:id/hold')
   @HttpCode(204)
   @RequirePermission('maintenance.assigned')
-  assignedHold(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
-    return this.svc.assignedHold(ctx, id, parseBody(assignedHoldSchema, body).reason);
+  assignedHold(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown, @Headers('idempotency-key') key?: string) {
+    const reason = parseBody(assignedHoldSchema, body).reason;
+    return this.svc.once(ctx, key, () => this.svc.assignedHold(ctx, id, reason));
   }
   @Post('assigned/:id/resume')
   @HttpCode(204)
   @RequirePermission('maintenance.assigned')
-  assignedResume(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
-    return this.svc.assignedResume(ctx, id);
+  assignedResume(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Headers('idempotency-key') key?: string) {
+    return this.svc.once(ctx, key, () => this.svc.assignedResume(ctx, id));
   }
   @Post('assigned/:id/checklist')
   @HttpCode(204)
   @RequirePermission('maintenance.assigned')
-  assignedChecklist(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
-    return this.svc.assignedChecklist(ctx, id, parseBody(checklistUpdateSchema, body).items);
+  assignedChecklist(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown, @Headers('idempotency-key') key?: string) {
+    const items = parseBody(checklistUpdateSchema, body).items;
+    return this.svc.once(ctx, key, () => this.svc.assignedChecklist(ctx, id, items));
   }
   @Post('assigned/:id/notes')
   @HttpCode(204)
   @RequirePermission('maintenance.assigned')
-  assignedNote(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
-    return this.svc.assignedNote(ctx, id, parseBody(assignedNoteSchema, body).note);
+  assignedNote(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown, @Headers('idempotency-key') key?: string) {
+    const note = parseBody(assignedNoteSchema, body).note;
+    return this.svc.once(ctx, key, () => this.svc.assignedNote(ctx, id, note));
   }
   @Post('assigned/:id/complete')
   @HttpCode(204)
   @RequirePermission('maintenance.assigned')
-  assignedComplete(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
-    return this.svc.assignedComplete(ctx, id, parseBody(completeSchema, body ?? {}).warrantyDays);
+  assignedComplete(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown, @Headers('idempotency-key') key?: string) {
+    const days = parseBody(completeSchema, body ?? {}).warrantyDays;
+    return this.svc.once(ctx, key, () => this.svc.assignedComplete(ctx, id, days));
+  }
+  @Post('assigned/:id/arrive')
+  @HttpCode(204)
+  @RequirePermission('maintenance.assigned')
+  assignedArrive(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown, @Headers('idempotency-key') key?: string) {
+    const at = parseBody(visitSchema, body ?? {}).at;
+    return this.svc.once(ctx, key, () => this.svc.assignedArrive(ctx, id, at));
+  }
+  @Post('assigned/:id/leave')
+  @HttpCode(204)
+  @RequirePermission('maintenance.assigned')
+  assignedLeave(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown, @Headers('idempotency-key') key?: string) {
+    const at = parseBody(visitSchema, body ?? {}).at;
+    return this.svc.once(ctx, key, () => this.svc.assignedLeave(ctx, id, at));
   }
 
   // ---------- Gestão: atribuir ----------

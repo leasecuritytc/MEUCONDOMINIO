@@ -20,6 +20,9 @@ export default async function MyWorkOrdersPage() {
   return (
     <main className="mx-auto min-h-dvh w-full max-w-3xl space-y-4 px-4 py-8">
       <PageHeader title="Minhas ordens de serviço" subtitle={me.data.tenant?.legalName} />
+      <Link href="/campo" className="flex min-h-[56px] items-center justify-center rounded-xl bg-primary px-4 text-base font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
+        Abrir o app de campo (funciona sem sinal)
+      </Link>
       <ul className="space-y-2">
         {list.map((w) => (
           <li key={w.id} className="rounded-xl border border-ink-muted/20 bg-surface p-4">

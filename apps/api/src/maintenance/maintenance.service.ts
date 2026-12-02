@@ -1,5 +1,9 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import {
+  ASSIGNEE_ACTIVE_STATUSES,
+  formatDuration,
+  idempotencyKeySchema,
+  visitMoment,
   ASSIGNEE_ROLES,
   type Role,
   type AssignedWorkOrder,
@@ -647,12 +651,13 @@ export class MaintenanceService {
   async assignedList(ctx: RequestContext): Promise<AssignedWorkOrder[]> {
     return this.tx(ctx, async (tx) => {
       const { rows } = await tx.query<WoRow>(`${WO_SELECT} WHERE w.assignee_user_id=$1 AND w.status IN ('approved','scheduled','in_progress','on_hold','rejected','completed') ORDER BY (w.status='completed'), w.scheduled_for NULLS LAST, w.created_at`, [ctx.userId]);
-      return rows.map((r) => this.toAssigned(r, []));
+      const open = new Set((await tx.query<{ work_order_id: string }>(`SELECT work_order_id FROM app.work_order_visits WHERE user_id=$1 AND left_at IS NULL`, [ctx.userId])).rows.map((v) => v.work_order_id));
+      return rows.map((r) => this.toAssigned(r, [], [], open.has(r.id)));
     });
   }
 
-  private toAssigned(r: WoRow, notes: AssignedWorkOrder['notes']): AssignedWorkOrder {
-    return { id: r.id, protocol: Number(r.protocol), title: r.title, description: r.description, priority: r.priority, status: r.status, assetName: r.asset_name, scheduledFor: r.scheduled_for?.toISOString() ?? null, checklist: r.checklist, notes };
+  private toAssigned(r: WoRow, notes: AssignedWorkOrder['notes'], visits: AssignedWorkOrder['visits'], onSite: boolean): AssignedWorkOrder {
+    return { id: r.id, protocol: Number(r.protocol), title: r.title, description: r.description, priority: r.priority, status: r.status, assetName: r.asset_name, scheduledFor: r.scheduled_for?.toISOString() ?? null, checklist: r.checklist, notes, visits, onSite };
   }
 
   async assignedDetail(ctx: RequestContext, id: string): Promise<AssignedWorkOrder> {
@@ -663,7 +668,8 @@ export class MaintenanceService {
           WHERE e.work_order_id=$1 AND e.kind IN ('comment','status_changed','checklist','assigned') ORDER BY e.created_at DESC LIMIT 50`,
         [id],
       );
-      return this.toAssigned(r, ev.rows.map((e) => ({ at: e.created_at.toISOString(), actor: e.name, kind: e.kind, text: describeWorkOrderEvent({ kind: e.kind, to: e.to_status, note: e.note }) })));
+      const vs = (await tx.query<{ arrived_at: Date; left_at: Date | null }>(`SELECT arrived_at, left_at FROM app.work_order_visits WHERE work_order_id=$1 AND user_id=$2 ORDER BY arrived_at DESC LIMIT 20`, [id, ctx.userId])).rows;
+      return this.toAssigned(r, ev.rows.map((e) => ({ at: e.created_at.toISOString(), actor: e.name, kind: e.kind, text: describeWorkOrderEvent({ kind: e.kind, to: e.to_status, note: e.note }) })), vs.map((v) => ({ arrivedAt: v.arrived_at.toISOString(), leftAt: v.left_at?.toISOString() ?? null })), vs.some((v) => !v.left_at));
     });
   }
 
@@ -702,6 +708,71 @@ export class MaintenanceService {
     await this.tx(ctx, async (tx) => {
       await this.mine(tx, ctx, id);
     });
-    return this.complete(ctx, id, warrantyDays);
+    await this.complete(ctx, id, warrantyDays);
+    // Concluir encerra a visita aberta: ninguém fica "no local" de uma OS pronta.
+    await this.tx(ctx, async (tx) => {
+      await tx.query(`UPDATE app.work_order_visits SET left_at = greatest(now(), arrived_at) WHERE tenant_id=$1 AND work_order_id=$2 AND user_id=$3 AND left_at IS NULL`, [ctx.tenantId, id, ctx.userId]);
+    });
+  }
+
+  private static hhmm(iso: string): string {
+    return new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  }
+
+  /** Chegada ao local. O horário pode vir do aparelho (feito sem sinal). Sem geolocalização. */
+  async assignedArrive(ctx: RequestContext, id: string, at?: string): Promise<void> {
+    const m = visitMoment(at);
+    if (!m.ok) throw invalid(m.message);
+    await this.tx(ctx, async (tx) => {
+      const r = await this.mine(tx, ctx, id);
+      if (!ASSIGNEE_ACTIVE_STATUSES.includes(r.status)) throw conflict('A OS não está em fase de visita');
+      const ins = await tx.query(`INSERT INTO app.work_order_visits (tenant_id, work_order_id, user_id, arrived_at) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING id`, [ctx.tenantId, id, ctx.userId, m.iso]);
+      if (!ins.rowCount) throw conflict('Você já registrou a chegada nesta OS');
+      await this.event(tx, ctx, id, 'comment', { note: `Chegou ao local às ${MaintenanceService.hhmm(m.iso)}` });
+      await this.log(tx, ctx, 'maintenance.work_order.arrive', 'work_order', id);
+    });
+  }
+
+  async assignedLeave(ctx: RequestContext, id: string, at?: string): Promise<void> {
+    const m = visitMoment(at);
+    if (!m.ok) throw invalid(m.message);
+    await this.tx(ctx, async (tx) => {
+      await this.mine(tx, ctx, id);
+      const v = (await tx.query<{ id: string; arrived_at: Date }>(`SELECT id, arrived_at FROM app.work_order_visits WHERE tenant_id=$1 AND work_order_id=$2 AND user_id=$3 AND left_at IS NULL FOR UPDATE`, [ctx.tenantId, id, ctx.userId])).rows[0];
+      if (!v) throw conflict('Você não registrou a chegada nesta OS');
+      const left = Math.max(Date.parse(m.iso), v.arrived_at.getTime());
+      await tx.query(`UPDATE app.work_order_visits SET left_at=$2 WHERE id=$1`, [v.id, new Date(left).toISOString()]);
+      await this.event(tx, ctx, id, 'comment', { note: `Saiu do local às ${MaintenanceService.hhmm(new Date(left).toISOString())} (${formatDuration(left - v.arrived_at.getTime())} no local)` });
+      await this.log(tx, ctx, 'maintenance.work_order.leave', 'work_order', id);
+    });
+  }
+
+  /**
+   * Execução idempotente para o que o app de campo reenvia depois de ficar sem sinal: a mesma chave nunca roda duas vezes.
+   * Falha libera a chave (nova tentativa roda de novo); "em andamento" há menos de 2 minutos devolve conflito.
+   */
+  async once<T>(ctx: RequestContext, key: string | undefined, fn: () => Promise<T>): Promise<T | undefined> {
+    if (!key) return fn();
+    if (!idempotencyKeySchema.safeParse(key).success) throw invalid('Chave de idempotência inválida');
+    const state = await this.tx(ctx, async (tx) => {
+      const ins = await tx.query(`INSERT INTO app.field_actions (tenant_id, user_id, key) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING RETURNING key`, [ctx.tenantId, ctx.userId, key]);
+      if (ins.rowCount) return 'run' as const;
+      const cur = (await tx.query<{ status: string; busy: boolean }>(`SELECT status, (status='pending' AND updated_at > now() - interval '2 minutes') AS busy FROM app.field_actions WHERE tenant_id=$1 AND user_id=$2 AND key=$3 FOR UPDATE`, [ctx.tenantId, ctx.userId, key])).rows[0]!;
+      if (cur.status === 'done') return 'skip' as const;
+      if (cur.busy) return 'busy' as const;
+      await tx.query(`UPDATE app.field_actions SET status='pending', updated_at=now() WHERE tenant_id=$1 AND user_id=$2 AND key=$3`, [ctx.tenantId, ctx.userId, key]);
+      return 'run' as const;
+    });
+    if (state === 'skip') return undefined;
+    if (state === 'busy') throw conflict('Esta ação ainda está sendo processada');
+    const mark = (status: 'done' | 'failed') => this.tx(ctx, async (tx) => void (await tx.query(`UPDATE app.field_actions SET status=$4, updated_at=now() WHERE tenant_id=$1 AND user_id=$2 AND key=$3`, [ctx.tenantId, ctx.userId, key, status])));
+    try {
+      const r = await fn();
+      await mark('done');
+      return r;
+    } catch (e) {
+      await mark('failed');
+      throw e;
+    }
   }
 }
