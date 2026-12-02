@@ -24,6 +24,8 @@ export const PERMISSIONS = [
   'maintenance.manage',
   'subscription.read',
   'subscription.accept',
+  'lgpd.request',
+  'lgpd.manage',
   'own_unit.read',
   'own_unit.write',
   'platform.tenants.manage',
@@ -32,8 +34,9 @@ export const PERMISSIONS = [
 export type Permission = (typeof PERMISSIONS)[number];
 
 /** Titulares (proprietário e inquilino) leem e editam a própria unidade; dependentes só leem. */
-const RESIDENT: readonly Permission[] = ['tenant.read', 'notice.read', 'ticket.create', 'finance.read_own', 'own_unit.read', 'own_unit.write'];
+const RESIDENT: readonly Permission[] = ['lgpd.request', 'tenant.read', 'notice.read', 'ticket.create', 'finance.read_own', 'own_unit.read', 'own_unit.write'];
 const MANAGEMENT: readonly Permission[] = [
+  'lgpd.request',
   'tenant.read',
   'tenant.update',
   'structure.read',
@@ -55,15 +58,15 @@ const MANAGEMENT: readonly Permission[] = [
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   platform_admin: PERMISSIONS,
   reseller_admin: MANAGEMENT.filter((p) => p !== 'finance.manage'),
-  org_admin: [...MANAGEMENT, 'subscription.read', 'subscription.accept'],
-  syndic: [...MANAGEMENT, 'subscription.read', 'subscription.accept'],
+  org_admin: [...MANAGEMENT, 'subscription.read', 'subscription.accept', 'lgpd.manage'],
+  syndic: [...MANAGEMENT, 'subscription.read', 'subscription.accept', 'lgpd.manage'],
   sub_syndic: MANAGEMENT.filter((p) => p !== 'finance.manage' && p !== 'tenant.update'),
-  council: ['tenant.read', 'structure.read', 'people.read', 'staff.read', 'notice.read', 'ticket.create', 'finance.read_own'],
+  council: ['lgpd.request', 'tenant.read', 'structure.read', 'people.read', 'staff.read', 'notice.read', 'ticket.create', 'finance.read_own'],
   manager: MANAGEMENT.filter((p) => p !== 'tenant.update' && p !== 'finance.manage'),
-  concierge: ['tenant.read', 'structure.read', 'people.read', 'staff.read', 'notice.read', 'ticket.create', 'ticket.manage'],
+  concierge: ['lgpd.request', 'tenant.read', 'structure.read', 'people.read', 'staff.read', 'notice.read', 'ticket.create', 'ticket.manage'],
   owner: RESIDENT,
   tenant_resident: RESIDENT,
-  dependent: ['tenant.read', 'notice.read', 'ticket.create', 'own_unit.read'],
+  dependent: ['lgpd.request', 'tenant.read', 'notice.read', 'ticket.create', 'own_unit.read'],
   service_provider: ['tenant.read'],
 };
 

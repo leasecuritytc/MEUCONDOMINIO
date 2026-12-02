@@ -39,3 +39,27 @@ export function verifyChain(links: readonly ChainLink[], startPrevHash = GENESIS
   }
   return null;
 }
+
+export interface TextLink {
+  seq: number;
+  payloadText: string;
+  prevHash: string;
+  hash: string;
+}
+
+/**
+ * Verifica uma cadeia lida do banco usando o texto exato que entrou no hash (o `payload` jsonb reordena chaves).
+ * Devolve o seq do primeiro elo com problema (hash errado, elo anterior errado ou buraco na sequência) ou null.
+ */
+export function verifyChainText(links: readonly TextLink[], startPrevHash = GENESIS_HASH): { brokenAt: number | null; reason: 'hash' | 'prev' | 'gap' | null } {
+  let prev = startPrevHash;
+  let expectedSeq = links[0]?.seq ?? 1;
+  for (const l of links) {
+    if (l.seq !== expectedSeq) return { brokenAt: l.seq, reason: 'gap' };
+    if (l.prevHash !== prev) return { brokenAt: l.seq, reason: 'prev' };
+    if (createHash('sha256').update(l.prevHash).update(l.payloadText).digest('hex') !== l.hash) return { brokenAt: l.seq, reason: 'hash' };
+    prev = l.hash;
+    expectedSeq++;
+  }
+  return { brokenAt: null, reason: null };
+}

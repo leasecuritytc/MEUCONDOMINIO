@@ -19,3 +19,4 @@ export * from './tickets.js';
 export * from './finance.js';
 export * from './maintenance.js';
 export * from './billing.js';
+export * from './lgpd.js';

@@ -34,3 +34,32 @@ describe('cadeia de auditoria', () => {
     expect(verifyChain(chain)).toBe(3);
   });
 });
+
+import { verifyChainText, canonicalJSON as cj, GENESIS_HASH as G0 } from './audit.js';
+import { createHash as ch } from 'node:crypto';
+describe('verifyChainText', () => {
+  const mk = (n: number) => {
+    const out: { seq: number; payloadText: string; prevHash: string; hash: string }[] = [];
+    let prev = G0;
+    for (let i = 1; i <= n; i++) {
+      const t = cj({ a: i });
+      const h = ch('sha256').update(prev).update(t).digest('hex');
+      out.push({ seq: i, payloadText: t, prevHash: prev, hash: h });
+      prev = h;
+    }
+    return out;
+  };
+  it('cadeia íntegra', () => expect(verifyChainText(mk(4)).brokenAt).toBeNull());
+  it('detecta conteúdo alterado', () => {
+    const c = mk(4);
+    c[2]!.payloadText = cj({ a: 99 });
+    expect(verifyChainText(c)).toEqual({ brokenAt: 3, reason: 'hash' });
+  });
+  it('detecta elo removido (buraco) e elo anterior trocado', () => {
+    const c = mk(4);
+    expect(verifyChainText([c[0]!, c[2]!, c[3]!]).reason).toBe('gap');
+    const d = mk(3);
+    d[1]!.prevHash = 'f'.repeat(64);
+    expect(verifyChainText(d).reason).toBe('prev');
+  });
+});
