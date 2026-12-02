@@ -32,3 +32,16 @@ describe('RBAC', () => {
     expect(withFinance.sort()).toEqual(['org_admin', 'platform_admin', 'syndic'].sort());
   });
 });
+
+describe('OS atribuída (maintenance.assigned)', () => {
+  it('prestador e porteiro executam; ninguém dessa lista gerencia manutenção', () => {
+    expect(can(['service_provider'], 'maintenance.assigned')).toBe(true);
+    expect(can(['concierge'], 'maintenance.assigned')).toBe(true);
+    expect(can(['service_provider'], 'maintenance.manage')).toBe(false);
+    expect(can(['concierge'], 'maintenance.manage')).toBe(false);
+  });
+  it('morador e dependente não recebem OS', () => {
+    expect(can(['owner'], 'maintenance.assigned')).toBe(false);
+    expect(can(['dependent'], 'maintenance.assigned')).toBe(false);
+  });
+});

@@ -1,5 +1,9 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import {
+  ASSIGNEE_ROLES,
+  type Role,
+  type AssignedWorkOrder,
+  type AssigneeOption,
   DEFAULT_MAINTENANCE_SETTINGS,
   WO_STATUS_LABELS,
   approvalRequirement,
@@ -594,5 +598,109 @@ export class MaintenanceService {
       );
       return rows.map((r) => ({ id: r.id, title: r.title, assetName: r.asset_name, status: r.status, scheduledFor: r.scheduled_for?.toISOString() ?? null }));
     });
+  }
+
+  // ---------- OS atribuída (prestador ou zelador com login) ----------
+
+  /** Quem pode receber a OS: membros do condomínio com papel de executante. */
+  async assigneeOptions(ctx: RequestContext, id: string): Promise<{ current: AssigneeOption | null; options: AssigneeOption[] }> {
+    return this.tx(ctx, async (tx) => {
+      const { rows } = await tx.query<{ user_id: string; name: string; roles: Role[] }>(
+        `SELECT m.user_id, u.display_name AS name, m.roles FROM app.memberships m JOIN app.users u ON u.id = m.user_id
+          WHERE m.tenant_id=$1 AND m.status='active' AND m.roles && $2::text[] ORDER BY u.display_name`,
+        [ctx.tenantId, [...ASSIGNEE_ROLES]],
+      );
+      const options = rows.map((r) => ({ userId: r.user_id, name: r.name, roles: r.roles }));
+      const cur = (await tx.query<{ assignee_user_id: string | null }>(`SELECT assignee_user_id FROM app.work_orders WHERE id=$1`, [id])).rows[0];
+      if (!cur) throw notFound('Ordem de serviço');
+      let current = options.find((o) => o.userId === cur.assignee_user_id) ?? null;
+      if (!current && cur.assignee_user_id) {
+        const u = (await tx.query<{ display_name: string }>(`SELECT display_name FROM app.users WHERE id=$1`, [cur.assignee_user_id])).rows[0];
+        current = { userId: cur.assignee_user_id, name: u?.display_name ?? 'Usuário', roles: [] };
+      }
+      return { current, options };
+    });
+  }
+
+  async assign(ctx: RequestContext, id: string, userId: string | null): Promise<void> {
+    await this.tx(ctx, async (tx) => {
+      const r = await this.load(tx, id, true);
+      if (['accepted', 'cancelled'].includes(r.status)) throw conflict('A OS já foi encerrada');
+      if (userId) {
+        const ok = await tx.query(`SELECT 1 FROM app.memberships WHERE tenant_id=$1 AND user_id=$2 AND status='active' AND roles && $3::text[]`, [ctx.tenantId, userId, [...ASSIGNEE_ROLES]]);
+        if (!ok.rowCount) throw invalid('Escolha um prestador ou zelador com acesso ao condomínio');
+      }
+      await tx.query(`UPDATE app.work_orders SET assignee_user_id=$2, updated_at=now() WHERE id=$1`, [id, userId]);
+      await this.event(tx, ctx, id, userId ? 'assigned' : 'unassigned');
+      await this.log(tx, ctx, userId ? 'maintenance.work_order.assign' : 'maintenance.work_order.unassign', 'work_order', id, { after: { assigneeUserId: userId } });
+    });
+  }
+
+  private async mine(tx: pg.PoolClient, ctx: RequestContext, id: string): Promise<WoRow> {
+    const r = await this.load(tx, id, true).catch(() => null);
+    const owner = r ? (await tx.query<{ assignee_user_id: string | null }>(`SELECT assignee_user_id FROM app.work_orders WHERE id=$1`, [id])).rows[0]?.assignee_user_id : null;
+    if (!r || owner !== ctx.userId) throw notFound('Ordem de serviço'); // não revela que a OS existe
+    return r;
+  }
+
+  async assignedList(ctx: RequestContext): Promise<AssignedWorkOrder[]> {
+    return this.tx(ctx, async (tx) => {
+      const { rows } = await tx.query<WoRow>(`${WO_SELECT} WHERE w.assignee_user_id=$1 AND w.status IN ('scheduled','in_progress','on_hold','rejected','completed') ORDER BY (w.status='completed'), w.scheduled_for NULLS LAST, w.created_at`, [ctx.userId]);
+      return rows.map((r) => this.toAssigned(r, []));
+    });
+  }
+
+  private toAssigned(r: WoRow, notes: AssignedWorkOrder['notes']): AssignedWorkOrder {
+    return { id: r.id, protocol: Number(r.protocol), title: r.title, description: r.description, priority: r.priority, status: r.status, assetName: r.asset_name, scheduledFor: r.scheduled_for?.toISOString() ?? null, checklist: r.checklist, notes };
+  }
+
+  async assignedDetail(ctx: RequestContext, id: string): Promise<AssignedWorkOrder> {
+    return this.tx(ctx, async (tx) => {
+      const r = await this.mine(tx, ctx, id);
+      const ev = await tx.query<{ created_at: Date; kind: string; note: string | null; name: string | null }>(
+        `SELECT e.created_at, e.kind, e.note, u.display_name AS name FROM app.work_order_events e LEFT JOIN app.users u ON u.id = e.actor_user_id
+          WHERE e.work_order_id=$1 AND e.kind IN ('comment','status_changed','checklist','assigned') ORDER BY e.created_at DESC LIMIT 50`,
+        [id],
+      );
+      return this.toAssigned(r, ev.rows.map((e) => ({ at: e.created_at.toISOString(), actor: e.name, kind: e.kind, text: e.note })));
+    });
+  }
+
+  assignedStart(ctx: RequestContext, id: string) {
+    return this.tx(ctx, async (tx) => {
+      await this.mine(tx, ctx, id);
+      await this.move(tx, ctx, id, 'in_progress', 'started_at=coalesce(started_at, now())', []);
+    });
+  }
+  assignedHold(ctx: RequestContext, id: string, reason: string) {
+    return this.tx(ctx, async (tx) => {
+      await this.mine(tx, ctx, id);
+      await this.move(tx, ctx, id, 'on_hold', '', [], reason);
+    });
+  }
+  assignedResume(ctx: RequestContext, id: string) {
+    return this.tx(ctx, async (tx) => {
+      await this.mine(tx, ctx, id);
+      await this.move(tx, ctx, id, 'in_progress', 'rejection_reason=NULL', []);
+    });
+  }
+  async assignedChecklist(ctx: RequestContext, id: string, items: { text: string; done: boolean }[]) {
+    await this.tx(ctx, async (tx) => {
+      await this.mine(tx, ctx, id);
+    });
+    return this.updateChecklist(ctx, id, items);
+  }
+  async assignedNote(ctx: RequestContext, id: string, note: string) {
+    await this.tx(ctx, async (tx) => {
+      await this.mine(tx, ctx, id);
+      await this.event(tx, ctx, id, 'comment', { note });
+      await this.log(tx, ctx, 'maintenance.work_order.comment', 'work_order', id);
+    });
+  }
+  async assignedComplete(ctx: RequestContext, id: string, warrantyDays: number) {
+    await this.tx(ctx, async (tx) => {
+      await this.mine(tx, ctx, id);
+    });
+    return this.complete(ctx, id, warrantyDays);
   }
 }
