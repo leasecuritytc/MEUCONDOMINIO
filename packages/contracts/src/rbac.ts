@@ -62,7 +62,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   owner: RESIDENT,
   tenant_resident: RESIDENT,
   dependent: ['tenant.read', 'notice.read', 'ticket.create', 'own_unit.read'],
-  service_provider: ['tenant.read', 'maintenance.manage'],
+  service_provider: ['tenant.read'],
 };
 
 export function can(roles: readonly Role[], permission: Permission): boolean {
