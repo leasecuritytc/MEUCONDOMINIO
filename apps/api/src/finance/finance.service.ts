@@ -1,6 +1,8 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import {
+  billingAllows,
+  type SubscriptionStatus,
   AGING_BUCKETS,
   DEFAULT_FINANCE_SETTINGS,
   PAID_STATUSES,
@@ -234,6 +236,9 @@ export class FinanceService {
 
   async createPeriod(ctx: RequestContext, input: PeriodInput): Promise<{ id: string }> {
     return this.tx(ctx, async (tx) => {
+      // M13: assinatura restrita ou suspensa não abre novas competências (leitura, regularização e acesso físico seguem livres).
+      const sub = (await tx.query<{ status: SubscriptionStatus }>(`SELECT status FROM app.subscriptions WHERE tenant_id = $1`, [ctx.tenantId])).rows[0];
+      if (sub && !billingAllows(sub.status, 'new_period')) throw conflict('A assinatura da plataforma está pendente: regularize a fatura para abrir novas competências');
       const dup = await tx.query(`SELECT 1 FROM app.fee_periods WHERE competence=$1 AND kind=$2 AND description=$3 AND status <> 'closed'`, [input.competence, input.kind, input.description]);
       if (dup.rowCount) throw conflict('Já existe uma competência igual em andamento');
       const { rows } = await tx.query<{ id: string }>(

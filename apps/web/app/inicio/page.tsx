@@ -17,6 +17,7 @@ const MODULES: Array<{ title: string; description: string; permission: Permissio
   { title: 'Cadastro', description: 'Unidades, moradores, veículos e pets', permission: 'people.read', href: '/cadastro' },
   { title: 'Minha unidade', description: 'Moradores, veículos, pets e colaboradores do seu lar', permission: 'own_unit.read', href: '/minha-unidade' },
   { title: 'Colaboradores', description: 'Equipe, funcionários das unidades e terceirizadas', permission: 'staff.read', href: '/colaboradores' },
+  { title: 'Minha assinatura', description: 'Contrato, faturas da plataforma e situação da conta', permission: 'subscription.read', href: '/assinatura' },
   { title: 'Manutenção', description: 'Ativos, preventivas, ordens de serviço, fornecedores e conformidade', permission: 'maintenance.manage', href: '/manutencao' },
   { title: 'Manutenções programadas', description: 'Áreas comuns em manutenção', permission: 'tenant.read', href: '/manutencoes' },
   { title: 'Auditoria', description: 'Registro imutável de ações', permission: 'audit.read' },
