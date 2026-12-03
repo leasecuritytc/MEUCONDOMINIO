@@ -15,3 +15,10 @@ Status: aceita · Sprint S8
 
 ## Fora desta entrega
 Fotos/anexos e assinatura do executante, check-in por QR code, modo offline do campo, OS preditiva por telemetria (M10/M11), credencial temporária do prestador (M10), publicação automática no mural (M03) e alertas 60/30/7 por canal (hoje só o semáforo na tela), despesa prevista/realizada no financeiro (não há módulo de despesas no M05), link com assembleia (M08).
+
+## Adendo: OS atribuída (permissão `maintenance.assigned`)
+O ponto 9 prometia uma permissão própria e estreita para o executante. Entrega (migração 0013, coluna `work_orders.assignee_user_id`):
+- Papéis `service_provider` e `concierge` ganham `maintenance.assigned` (continuam sem `maintenance.manage`). Quem executa pode ser um prestador externo ou um colaborador do condomínio (zelador, manutenção própria), desde que tenha login; colaborador sem login segue sendo atribuído só como registro na gestão.
+- A gestão atribui a OS a um membro com esses papéis (`POST work-orders/:id/assign`), com evento e auditoria. A OS pode ser reatribuída até ser aceita ou cancelada.
+- O executante só enxerga as OS atribuídas a ele; OS alheia responde 404 (não revela que existe). Vê título, descrição, ativo, visita, checklist e andamento, e **nunca** valores, cotações, aprovação, fornecedores concorrentes nem o chamado de origem.
+- Pode iniciar, pausar, retomar, marcar o checklist, registrar observações e concluir (com garantia). Concluída, só a gestão aceita ou recusa. Aprovar, agendar, cancelar e atribuir seguem exclusivos da gestão.

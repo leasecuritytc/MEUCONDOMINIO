@@ -22,6 +22,7 @@ export const PERMISSIONS = [
   'finance.read_own',
   'finance.manage',
   'maintenance.manage',
+  'maintenance.assigned',
   'subscription.read',
   'subscription.accept',
   'lgpd.request',
@@ -63,11 +64,11 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   sub_syndic: MANAGEMENT.filter((p) => p !== 'finance.manage' && p !== 'tenant.update'),
   council: ['lgpd.request', 'tenant.read', 'structure.read', 'people.read', 'staff.read', 'notice.read', 'ticket.create', 'finance.read_own'],
   manager: MANAGEMENT.filter((p) => p !== 'tenant.update' && p !== 'finance.manage'),
-  concierge: ['lgpd.request', 'tenant.read', 'structure.read', 'people.read', 'staff.read', 'notice.read', 'ticket.create', 'ticket.manage'],
+  concierge: ['lgpd.request', 'tenant.read', 'structure.read', 'people.read', 'staff.read', 'notice.read', 'ticket.create', 'ticket.manage', 'maintenance.assigned'],
   owner: RESIDENT,
   tenant_resident: RESIDENT,
   dependent: ['lgpd.request', 'tenant.read', 'notice.read', 'ticket.create', 'own_unit.read'],
-  service_provider: ['tenant.read'],
+  service_provider: ['tenant.read', 'maintenance.assigned'],
 };
 
 export function can(roles: readonly Role[], permission: Permission): boolean {

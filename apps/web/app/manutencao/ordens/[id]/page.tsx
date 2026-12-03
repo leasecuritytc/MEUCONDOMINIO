@@ -5,6 +5,8 @@ import { PageHeader } from '@/components/shell/page-header';
 import { Alert } from '@/components/ui/field';
 import { WoBadge, brl, dateTime, day } from '@/components/maintenance/common';
 import { WoActions } from '@/components/maintenance/wo-actions';
+import { AssignPanel } from '@/components/maintenance/assigned-actions';
+import type { AssigneeOption } from '@s3c/contracts';
 import { apiGet } from '@/lib/api';
 import { requireMaintenance } from '@/lib/maintenance-guard';
 
@@ -13,7 +15,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function WorkOrderPage({ params, searchParams }: { params: { id: string }; searchParams: { garantia?: string } }) {
   await requireMaintenance(`/manutencao/ordens/${params.id}`);
-  const [r, sup] = await Promise.all([apiGet<WorkOrderDetail>(`/maintenance/work-orders/${params.id}`), apiGet<SupplierView[]>('/maintenance/suppliers')]);
+  const [r, sup, asg] = await Promise.all([apiGet<WorkOrderDetail>(`/maintenance/work-orders/${params.id}`), apiGet<SupplierView[]>('/maintenance/suppliers'), apiGet<{ current: AssigneeOption | null; options: AssigneeOption[] }>(`/maintenance/work-orders/${params.id}/assignees`)]);
   if (!r.ok) redirect('/manutencao/ordens');
   const w = r.data;
   return (
@@ -37,6 +39,7 @@ export default async function WorkOrderPage({ params, searchParams }: { params: 
       {w.rejectionReason && w.status === 'rejected' && <Alert kind="error">Serviço recusado: {w.rejectionReason}</Alert>}
       {w.cancelReason && <Alert kind="error">Cancelada: {w.cancelReason}</Alert>}
       <WoActions wo={w} suppliers={(sup.ok ? sup.data : []).map((s) => ({ id: s.id, name: s.name }))} />
+      {asg.ok && !['accepted', 'cancelled'].includes(w.status) && <AssignPanel woId={w.id} current={asg.data.current} options={asg.data.options} />}
       <section aria-labelledby="historico">
         <h2 id="historico" className="mb-2 text-lg font-semibold">Histórico</h2>
         <ol className="space-y-1 text-sm">

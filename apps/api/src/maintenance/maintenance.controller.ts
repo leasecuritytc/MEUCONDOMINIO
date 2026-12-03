@@ -4,6 +4,9 @@ import {
   WO_ORIGINS,
   WO_STATUSES,
   acceptSchema,
+  woAssignSchema,
+  assignedHoldSchema,
+  assignedNoteSchema,
   approveSchema,
   assetInputSchema,
   cancelSchema,
@@ -253,5 +256,68 @@ export class MaintenanceController {
   @RequirePermission('maintenance.manage')
   cancel(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
     return this.svc.cancel(ctx, id, parseBody(cancelSchema, body).reason);
+  }
+
+  // ---------- Executante (prestador ou zelador com login): só as OS atribuídas a ele ----------
+
+  @Get('assigned')
+  @RequirePermission('maintenance.assigned')
+  assignedList(@Ctx() ctx: RequestContext) {
+    return this.svc.assignedList(ctx);
+  }
+  @Get('assigned/:id')
+  @RequirePermission('maintenance.assigned')
+  assignedDetail(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    return this.svc.assignedDetail(ctx, id);
+  }
+  @Post('assigned/:id/start')
+  @HttpCode(204)
+  @RequirePermission('maintenance.assigned')
+  assignedStart(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    return this.svc.assignedStart(ctx, id);
+  }
+  @Post('assigned/:id/hold')
+  @HttpCode(204)
+  @RequirePermission('maintenance.assigned')
+  assignedHold(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    return this.svc.assignedHold(ctx, id, parseBody(assignedHoldSchema, body).reason);
+  }
+  @Post('assigned/:id/resume')
+  @HttpCode(204)
+  @RequirePermission('maintenance.assigned')
+  assignedResume(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    return this.svc.assignedResume(ctx, id);
+  }
+  @Post('assigned/:id/checklist')
+  @HttpCode(204)
+  @RequirePermission('maintenance.assigned')
+  assignedChecklist(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    return this.svc.assignedChecklist(ctx, id, parseBody(checklistUpdateSchema, body).items);
+  }
+  @Post('assigned/:id/notes')
+  @HttpCode(204)
+  @RequirePermission('maintenance.assigned')
+  assignedNote(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    return this.svc.assignedNote(ctx, id, parseBody(assignedNoteSchema, body).note);
+  }
+  @Post('assigned/:id/complete')
+  @HttpCode(204)
+  @RequirePermission('maintenance.assigned')
+  assignedComplete(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    return this.svc.assignedComplete(ctx, id, parseBody(completeSchema, body ?? {}).warrantyDays);
+  }
+
+  // ---------- Gestão: atribuir ----------
+
+  @Get('work-orders/:id/assignees')
+  @RequirePermission('maintenance.manage')
+  assignees(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    return this.svc.assigneeOptions(ctx, id);
+  }
+  @Post('work-orders/:id/assign')
+  @HttpCode(204)
+  @RequirePermission('maintenance.manage')
+  assign(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    return this.svc.assign(ctx, id, parseBody(woAssignSchema, body).userId);
   }
 }

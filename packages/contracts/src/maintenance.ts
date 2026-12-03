@@ -386,3 +386,29 @@ export interface PublicMaintenance {
   status: WorkOrderStatus;
   scheduledFor: string | null;
 }
+
+// ---------- OS atribuída (prestador ou zelador com login) ----------
+
+/** Quem pode receber OS atribuída: papéis com a permissão `maintenance.assigned`. */
+export const ASSIGNEE_ROLES: readonly Role[] = ['service_provider', 'concierge'];
+export const woAssignSchema = z.object({ userId: z.string().uuid().nullable() });
+export const assignedNoteSchema = z.object({ note: z.string().trim().min(3, 'Escreva pelo menos 3 caracteres').max(500) });
+export const assignedHoldSchema = z.object({ reason: reason() });
+
+/** O que o executante vê: sem valores, cotações, aprovação, fornecedores concorrentes nem dados do chamado. */
+export interface AssignedWorkOrder {
+  id: string;
+  protocol: number;
+  title: string;
+  description: string | null;
+  priority: WorkOrderListItem['priority'];
+  status: WorkOrderStatus;
+  assetName: string | null;
+  scheduledFor: string | null;
+  checklist: { text: string; done: boolean }[];
+  /** Comentários e mudanças de estado; nunca valores. */
+  notes: { at: string; actor: string | null; kind: string; text: string | null }[];
+}
+/** Estados em que o executante age; depois de concluída só a gestão decide (aceitar ou recusar). */
+export const ASSIGNEE_ACTIVE_STATUSES: readonly WorkOrderStatus[] = ['scheduled', 'in_progress', 'on_hold', 'rejected'];
+export interface AssigneeOption { userId: string; name: string; roles: Role[] }

@@ -1,0 +1,40 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { WO_STATUS_LABELS, type AssignedWorkOrder, type CurrentTenantResponse } from '@s3c/contracts';
+import { PageHeader } from '@/components/shell/page-header';
+import { apiGet } from '@/lib/api';
+
+export const metadata: Metadata = { title: 'Minhas ordens de serviço — S3C Condo' };
+export const dynamic = 'force-dynamic';
+
+export default async function MyWorkOrdersPage() {
+  const me = await apiGet<CurrentTenantResponse>('/me/tenant');
+  if (!me.ok) {
+    if (me.status === 401) redirect('/login?erro=sessao');
+    redirect('/inicio');
+  }
+  if (!me.data.permissions.includes('maintenance.assigned')) redirect('/inicio');
+  const r = await apiGet<AssignedWorkOrder[]>('/maintenance/assigned');
+  const list = r.ok ? r.data : [];
+  return (
+    <main className="mx-auto min-h-dvh w-full max-w-3xl space-y-4 px-4 py-8">
+      <PageHeader title="Minhas ordens de serviço" subtitle={me.data.tenant?.legalName} />
+      <ul className="space-y-2">
+        {list.map((w) => (
+          <li key={w.id} className="rounded-xl border border-ink-muted/20 bg-surface p-4">
+            <Link href={`/minhas-os/${w.id}`} className="font-medium underline">
+              OS {w.protocol} · {w.title}
+            </Link>
+            <p className="text-sm text-ink-muted">
+              {WO_STATUS_LABELS[w.status]}
+              {w.assetName ? ` · ${w.assetName}` : ''}
+              {w.scheduledFor ? ` · visita ${new Date(w.scheduledFor).toLocaleString('pt-BR')}` : ''}
+            </p>
+          </li>
+        ))}
+        {list.length === 0 && <li className="text-sm text-ink-muted">Nenhuma ordem de serviço atribuída a você.</li>}
+      </ul>
+    </main>
+  );
+}
