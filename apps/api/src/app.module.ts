@@ -13,13 +13,15 @@ import { RegistryService } from './registry/registry.service';
 import { HouseholdController, MyUnitController } from './household/household.controller';
 import { HouseholdService } from './household/household.service';
 import { MyUnitService } from './household/my-unit.service';
+import { NoticesController } from './notices/notices.controller';
+import { NoticesService } from './notices/notices.service';
 import { StaffController } from './staff/staff.controller';
 import { StaffService } from './staff/staff.service';
 import { AuthGuard } from './tenancy/auth.guard';
 import { MeController } from './tenancy/me.controller';
 
 @Module({
-  controllers: [HealthController, MeController, SessionsController, InvitationsController, PublicInvitationsController, PlatformController, RegistryController, StaffController, HouseholdController, MyUnitController],
-  providers: [DbService, AuditService, AuthGuard, KeycloakAdminService, InvitationsService, RegistryService, RegistryImportService, StaffService, HouseholdService, MyUnitService],
+  controllers: [HealthController, MeController, SessionsController, InvitationsController, PublicInvitationsController, PlatformController, RegistryController, StaffController, HouseholdController, MyUnitController, NoticesController],
+  providers: [DbService, AuditService, AuthGuard, KeycloakAdminService, InvitationsService, RegistryService, RegistryImportService, StaffService, HouseholdService, MyUnitService, NoticesService],
 })
 export class AppModule {}

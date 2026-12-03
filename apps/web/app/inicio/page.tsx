@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Início — S3C Condo' };
 export const dynamic = 'force-dynamic';
 
 const MODULES: Array<{ title: string; description: string; permission: Permission; href?: string }> = [
-  { title: 'Avisos', description: 'Mural e comunicados', permission: 'notice.read' },
+  { title: 'Avisos', description: 'Mural e comunicados', permission: 'notice.read', href: '/avisos' },
   { title: 'Ocorrências', description: 'Reclamações e solicitações', permission: 'ticket.create' },
   { title: 'Financeiro', description: 'Boletos e prestação de contas', permission: 'finance.read_own' },
   { title: 'Cadastro', description: 'Unidades, moradores, veículos e pets', permission: 'people.read', href: '/cadastro' },
