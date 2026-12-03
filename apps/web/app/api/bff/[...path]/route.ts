@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
  * condomínio ativo. Rotas "public/..." vão sem token (aceite de convite).
  * Escritas exigem a mesma origem (proteção extra contra CSRF, além do SameSite=Lax).
  */
-const ALLOWED = [/^invitations(\/[0-9a-f-]{36}\/revoke|\/accept-existing)?$/, /^public\/invitations\/(preview|accept)$/, /^platform\/tenants$/, /^me\/sessions(\/[\w-]+|\/end-others)?$/, /^registry\/import(\/preview)?$/, /^registry\/(structures|units|people|occupancies|vehicles|pets)(\/bulk|\/[0-9a-f-]{36}(\/(end|occupancies|vehicles|pets|financial-responsible))?)?$/];
+const ALLOWED = [/^invitations(\/[0-9a-f-]{36}\/revoke|\/accept-existing)?$/, /^public\/invitations\/(preview|accept)$/, /^platform\/tenants$/, /^me\/sessions(\/[\w-]+|\/end-others)?$/, /^registry\/import(\/preview)?$/, /^staff(\/[0-9a-f-]{36}(\/(suspend|reactivate|end|documents))?)?$/, /^staff-documents\/[0-9a-f-]{36}\/end$/, /^service-companies(\/[0-9a-f-]{36}(\/end)?)?$/, /^registry\/(structures|units|people|occupancies|vehicles|pets)(\/bulk|\/[0-9a-f-]{36}(\/(end|occupancies|vehicles|pets|financial-responsible))?)?$/];
 
 async function handle(req: NextRequest, { params }: { params: { path: string[] } }) {
   const path = params.path.join('/');

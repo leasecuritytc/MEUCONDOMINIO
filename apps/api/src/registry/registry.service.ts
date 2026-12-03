@@ -33,6 +33,8 @@ const UNIQUE_MESSAGES: Record<string, string> = {
   occupancies_one_payer: 'A unidade já tem um responsável financeiro',
   occupancies_active_uq: 'Esta pessoa já tem este vínculo ativo com a unidade',
   vehicles_plate_uq: 'Esta placa já está cadastrada no condomínio',
+  service_companies_cnpj_uq: 'Já existe uma empresa ativa com este CNPJ',
+  staff_active_uq: 'Esta pessoa já tem um vínculo ativo deste tipo',
 };
 
 export function mapPgError(err: unknown): never {
@@ -314,7 +316,8 @@ export class RegistryService {
     return { fullName: b.fullName, email: b.email ?? null, phone: b.phone ?? null, birthDate: b.birthDate ?? null, hasCpf: Boolean(b.cpf) };
   }
 
-  private async insertPerson(tx: pg.PoolClient, ctx: RequestContext, b: PersonInput): Promise<string> {
+  /** Cria pessoa com CPF cifrado e auditoria (usado também por colaboradores). */
+  async insertPerson(tx: pg.PoolClient, ctx: RequestContext, b: PersonInput): Promise<string> {
     const c = this.personColumns(b);
     const { rows } = await tx.query<{ id: string }>(
       `INSERT INTO app.people (tenant_id, user_id, full_name, cpf_enc, cpf_hash, cpf_masked, email, phone, birth_date, notes)
