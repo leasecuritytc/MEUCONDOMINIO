@@ -79,17 +79,17 @@ export class StaffService {
   }
 
   // ---------- Colaboradores ----------
-  async list(ctx: RequestContext, q: { scope?: StaffScope; companyId?: string; search?: string; includeEnded?: boolean }): Promise<StaffListItem[]> {
+  async list(ctx: RequestContext, q: { scope?: StaffScope; companyId?: string; unitId?: string; search?: string; includeEnded?: boolean }): Promise<StaffListItem[]> {
     return this.tx(ctx, async (tx) => {
       const { rows } = await tx.query<StaffRow & { doc_kind: string | null; doc_expires: string | null }>(
         `SELECT x.*, d.kind AS doc_kind, d.expires_at::text AS doc_expires FROM (${STAFF_SELECT}
            WHERE ($1::text IS NULL OR s.scope = $1) AND ($2::uuid IS NULL OR s.service_company_id = $2)
              AND ($3::text IS NULL OR p.full_name ILIKE '%' || $3 || '%' OR c.legal_name ILIKE '%' || $3 || '%')
-             AND ($4 OR s.status <> 'ended')) x
+             AND ($4 OR s.status <> 'ended') AND ($5::uuid IS NULL OR s.unit_id = $5)) x
          LEFT JOIN LATERAL (SELECT kind, expires_at FROM app.staff_documents
                             WHERE assignment_id = x.id AND ended_at IS NULL AND expires_at IS NOT NULL ORDER BY expires_at LIMIT 1) d ON true
          ORDER BY x.status = 'ended', x.full_name LIMIT 1000`,
-        [q.scope ?? null, q.companyId ?? null, q.search?.trim() || null, Boolean(q.includeEnded)],
+        [q.scope ?? null, q.companyId ?? null, q.search?.trim() || null, Boolean(q.includeEnded), q.unitId ?? null],
       );
       const today = todayBR();
       return rows.map((r) => ({
@@ -227,6 +227,12 @@ export class StaffService {
       }
       await this.log(tx, ctx, `staff.${action}`, 'staff_assignment', id, { before: { status: st }, after: { reason: reason ?? null } });
     });
+  }
+
+  /** O vínculo é de colaborador da unidade informada? (usado pelo titular em "Minha unidade") */
+  async assertUnitStaff(ctx: RequestContext, unitId: string, staffId: string): Promise<void> {
+    const r = await this.tx(ctx, (tx) => tx.query("SELECT 1 FROM app.staff_assignments WHERE id = $1 AND unit_id = $2 AND scope = 'unit_staff'", [staffId, unitId]));
+    if (!r.rowCount) throw notFound('Colaborador');
   }
 
   // ---------- Documentos ----------

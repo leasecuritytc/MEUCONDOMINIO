@@ -142,7 +142,7 @@ export class RegistryService {
         ended_at: Date | null;
       }>(
         `SELECT u.id, u.code, u.kind, u.structure_id, app.structure_path(u.structure_id) AS path, u.floor, u.ended_at,
-                (SELECT count(DISTINCT o.person_id) FROM app.occupancies o WHERE o.unit_id = u.id AND o.ends_on IS NULL AND o.relation <> 'employee') AS residents,
+                (SELECT count(DISTINCT o.person_id) FROM app.occupancies o WHERE o.unit_id = u.id AND o.ends_on IS NULL AND o.is_resident) AS residents,
                 (SELECT count(*) FROM app.vehicles v WHERE v.unit_id = u.id AND v.ended_at IS NULL) AS vehicles,
                 (SELECT p.full_name FROM app.occupancies o JOIN app.people p ON p.id = o.person_id
                   WHERE o.unit_id = u.id AND o.is_financial_responsible AND o.ends_on IS NULL) AS payer
@@ -249,7 +249,7 @@ export class RegistryService {
       const r = u.rows[0];
       if (!r) throw notFound('Unidade');
       const occ = await tx.query(
-        `SELECT o.id, o.relation, o.is_financial_responsible, o.starts_on::text, o.ends_on::text, o.end_reason,
+        `SELECT o.id, o.relation, o.is_financial_responsible, o.is_resident, o.starts_on::text, o.ends_on::text, o.end_reason,
                 p.id AS person_id, p.full_name, p.cpf_masked, p.email, p.phone, p.birth_date::text, p.user_id
          FROM app.occupancies o JOIN app.people p ON p.id = o.person_id
          WHERE o.unit_id = $1 AND ($2 OR o.ends_on IS NULL)
@@ -276,6 +276,7 @@ export class RegistryService {
             id: o.id,
             relation: o.relation,
             isFinancialResponsible: o.is_financial_responsible,
+            isResident: o.is_resident,
             startsOn: o.starts_on,
             endsOn: o.ends_on,
             endReason: o.end_reason,
@@ -362,12 +363,12 @@ export class RegistryService {
         await tx.query('UPDATE app.occupancies SET is_financial_responsible = false WHERE unit_id = $1 AND is_financial_responsible AND ends_on IS NULL', [unitId]);
       }
       const { rows } = await tx.query<{ id: string }>(
-        `INSERT INTO app.occupancies (tenant_id, unit_id, person_id, relation, is_financial_responsible, starts_on)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-        [ctx.tenantId, unitId, personId, b.relation, b.isFinancialResponsible, b.startsOn ?? today()],
+        `INSERT INTO app.occupancies (tenant_id, unit_id, person_id, relation, is_financial_responsible, is_resident, starts_on)
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+        [ctx.tenantId, unitId, personId, b.relation, b.isFinancialResponsible, b.relation === 'employee' ? false : b.isResident, b.startsOn ?? today()],
       );
       await this.log(tx, ctx, 'occupancy.create', 'occupancy', rows[0]!.id, {
-        after: { unitId, personId, relation: b.relation, isFinancialResponsible: b.isFinancialResponsible, startsOn: b.startsOn ?? today() },
+        after: { unitId, personId, relation: b.relation, isFinancialResponsible: b.isFinancialResponsible, isResident: b.isResident, startsOn: b.startsOn ?? today() },
       });
       return { id: rows[0]!.id, personId };
     });

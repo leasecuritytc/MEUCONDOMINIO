@@ -22,12 +22,15 @@ export const PERMISSIONS = [
   'finance.read_own',
   'finance.manage',
   'maintenance.manage',
+  'own_unit.read',
+  'own_unit.write',
   'platform.tenants.manage',
   'audit.read',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
-const RESIDENT: readonly Permission[] = ['tenant.read', 'notice.read', 'ticket.create', 'finance.read_own'];
+/** Titulares (proprietário e inquilino) leem e editam a própria unidade; dependentes só leem. */
+const RESIDENT: readonly Permission[] = ['tenant.read', 'notice.read', 'ticket.create', 'finance.read_own', 'own_unit.read', 'own_unit.write'];
 const MANAGEMENT: readonly Permission[] = [
   'tenant.read',
   'tenant.update',
@@ -58,7 +61,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   concierge: ['tenant.read', 'structure.read', 'people.read', 'staff.read', 'notice.read', 'ticket.create', 'ticket.manage'],
   owner: RESIDENT,
   tenant_resident: RESIDENT,
-  dependent: ['tenant.read', 'notice.read', 'ticket.create'],
+  dependent: ['tenant.read', 'notice.read', 'ticket.create', 'own_unit.read'],
   service_provider: ['tenant.read', 'maintenance.manage'],
 };
 

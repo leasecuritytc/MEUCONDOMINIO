@@ -18,6 +18,7 @@ import {
   petInputSchema,
   unitInputSchema,
   vehicleInputSchema,
+  type HouseholdView,
   type OccupancyView,
   type PersonSummary,
   type PetView,
@@ -29,6 +30,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Alert, Checkbox, Field, SelectField, buttonPrimary, buttonSecondary, inputClass } from '@/components/ui/field';
 import { bff } from '@/lib/client-api';
 import { intOrUndef, strOrUndef, validate, type FieldErrors } from '@/lib/form';
+import { HouseholdPanel } from '@/components/household/household-panel';
 import { flattenStructures } from './labels';
 
 type Modal =
@@ -47,7 +49,19 @@ const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('pt-
 const plateFmt = (p: string | null) => (p ? (/^[A-Z]{3}\d{4}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3)}` : p) : 'sem placa');
 
 /** Ficha da unidade (E2.2/E2.3): dados, moradores e vínculos, veículos e pets. */
-export function UnitSheet({ initial, structures, canWriteUnit, canWritePeople }: { initial: UnitDetail; structures: StructureNode[]; canWriteUnit: boolean; canWritePeople: boolean }) {
+export function UnitSheet({
+  initial,
+  structures,
+  canWriteUnit,
+  canWritePeople,
+  household,
+}: {
+  initial: UnitDetail;
+  structures: StructureNode[];
+  canWriteUnit: boolean;
+  canWritePeople: boolean;
+  household?: HouseholdView | null;
+}) {
   const [unit, setUnit] = useState(initial);
   const [modal, setModal] = useState<Modal>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -124,6 +138,8 @@ export function UnitSheet({ initial, structures, canWriteUnit, canWritePeople }:
         </dl>
       </section>
 
+      {household && <HouseholdPanel unitId={unit.id} initial={household} mode="management" canEdit={canWritePeople && writable} patchPath={`registry/units/${unit.id}/household`} onChanged={() => void reload()} />}
+
       <section aria-labelledby="moradores" className="rounded-xl bg-surface p-4 sm:p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 id="moradores" className="text-lg font-semibold">
@@ -147,7 +163,7 @@ export function UnitSheet({ initial, structures, canWriteUnit, canWritePeople }:
                     {o.isFinancialResponsible && <span className="ml-2 rounded bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">Responsável financeiro</span>}
                   </p>
                   <p className="text-sm text-ink-muted">
-                    {OCCUPANCY_LABELS[o.relation]} desde {fmtDate(o.startsOn)}
+                    {OCCUPANCY_LABELS[o.relation]}{!o.isResident && ' (não mora aqui)'} desde {fmtDate(o.startsOn)}
                     {o.person.cpfMasked ? ` · CPF ${o.person.cpfMasked}` : ''}
                     {o.person.hasLogin ? ' · tem acesso ao app' : ''}
                   </p>
@@ -615,6 +631,7 @@ function OccupancyDialog({
           const body = {
             relation: f.get('relation'),
             isFinancialResponsible: f.get('isFinancialResponsible') === 'on',
+            isResident: f.get('isResident') === 'on',
             startsOn: strOrUndef(f.get('startsOn')),
             ...(who === 'existing' ? { personId: picked?.id } : { person: personFromForm(f) }),
           };
@@ -636,6 +653,7 @@ function OccupancyDialog({
           </SelectField>
           <Field label="Desde" name="startsOn" type="date" defaultValue={new Date().toISOString().slice(0, 10)} error={errors.startsOn} />
         </div>
+        <Checkbox name="isResident" defaultChecked label="Mora na unidade (conta nos moradores)" />
         <Checkbox name="isFinancialResponsible" defaultChecked={!hasPayer} label={hasPayer ? 'Tornar responsável financeiro (substitui o atual)' : 'Responsável financeiro pela unidade'} />
         <button type="submit" disabled={busy} aria-busy={busy} className={`${buttonPrimary} w-full`}>
           {busy ? 'Salvando…' : 'Vincular'}

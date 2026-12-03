@@ -13,3 +13,4 @@ export * from './invitations.js';
 export * from './registry.js';
 export * from './import.js';
 export * from './staff.js';
+export * from './household.js';
