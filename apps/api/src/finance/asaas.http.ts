@@ -42,7 +42,7 @@ export class HttpAsaas implements AsaasPort {
 
   async registerWebhook(url: string, authToken: string) {
     await this.call('POST', '/webhooks', {
-      name: 'S3C Condo',
+      name: 'MEUCONDOMINIO',
       url,
       email: null,
       enabled: true,

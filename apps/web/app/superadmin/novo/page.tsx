@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ProvisionWizard } from '@/components/admin/provision-wizard';
 import { PageHeader } from '@/components/shell/page-header';
 
-export const metadata: Metadata = { title: 'Novo contratante — S3C Condo' };
+export const metadata: Metadata = { title: 'Novo contratante — MEUCONDOMINIO' };
 
 export default function NewTenantPage() {
   return (

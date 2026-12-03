@@ -78,6 +78,15 @@ $C logs -f api web          # registros
 git pull && sudo bash infra/vps/instalar.sh   # atualizar para a versão mais nova (mantém dados e senhas)
 ```
 
+### Instalação anterior à logo/nome novo (uma vez só)
+
+O Keycloak guarda o tema e o nome do realm no banco; atualizar o código não os altera. Se o sistema já estava instalado antes da logo da SECURITY3C, rode uma vez:
+
+```bash
+cd /opt/meucondominio && set -a && . infra/vps/.env && set +a
+docker compose --env-file infra/vps/.env -f infra/vps/docker-compose.yml exec -T keycloak bash -c "/opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:8080/auth --realm master --user admin --password '$KC_BOOTSTRAP_ADMIN_PASS' && /opt/keycloak/bin/kcadm.sh update realms/s3c -s displayName=MEUCONDOMINIO -s loginTheme=s3c"
+```
+
 ## Ainda fora deste pacote
 
 - **E-mail (SMTP):** sem ele, "esqueci a senha" e convites por e-mail não saem.

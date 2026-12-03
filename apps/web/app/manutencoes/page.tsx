@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { dateTime } from '@/components/maintenance/common';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Manutenções programadas — S3C Condo' };
+export const metadata: Metadata = { title: 'Manutenções programadas — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 /** O morador vê só as áreas comuns marcadas como públicas, sem fornecedor nem valores. */

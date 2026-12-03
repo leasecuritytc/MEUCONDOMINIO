@@ -6,7 +6,7 @@ import { ContractForm, GraceForm, ReasonButton } from '@/components/billing/form
 import { InvBadge, bp, brl, day } from '@/components/billing/common';
 import { platformGet } from '@/lib/platform-guard';
 
-export const metadata: Metadata = { title: 'Contrato do condomínio — S3C Condo' };
+export const metadata: Metadata = { title: 'Contrato do condomínio — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 interface CatItem { code: string; kind: CatalogKind; name: string; unitPriceCents: number; retired: boolean }

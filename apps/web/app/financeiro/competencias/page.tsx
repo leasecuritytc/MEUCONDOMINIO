@@ -7,7 +7,7 @@ import { PeriodBadge, brl, day } from '@/components/finance/common';
 import { PeriodForm } from '@/components/finance/period-form';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Competências — S3C Condo' };
+export const metadata: Metadata = { title: 'Competências — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 export default async function PeriodsPage() {

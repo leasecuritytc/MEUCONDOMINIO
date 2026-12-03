@@ -1,4 +1,4 @@
-# S3C Condo — regras para quem codifica (pessoas e IA)
+# MEUCONDOMINIO — regras para quem codifica (pessoas e IA)
 
 Produto: SaaS multi-condomínio da SECURITY3C. Especificação completa no PRD (link em `docs/prd.md`).
 Idioma de UI, mensagens, commits e documentação: **português do Brasil**.

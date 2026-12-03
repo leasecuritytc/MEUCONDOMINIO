@@ -3,8 +3,9 @@ import type { InvitationPreview } from '@s3c/contracts';
 import { AcceptExisting, AcceptNewAccount } from '@/components/invite/accept-forms';
 import { apiPublicGet, hasSession } from '@/lib/api';
 import { ROLE_LABELS } from '@/lib/labels';
+import { BrandHeader } from '@/components/brand/brand-header';
 
-export const metadata: Metadata = { title: 'Convite — S3C Condo', referrer: 'no-referrer' };
+export const metadata: Metadata = { title: 'Convite — MEUCONDOMINIO', referrer: 'no-referrer' };
 export const dynamic = 'force-dynamic';
 
 /** Aceite do convite (E1.3). O token na URL é a credencial; a página não vaza o link (no-referrer). */
@@ -14,7 +15,7 @@ export default async function InvitePage({ params }: { params: { token: string }
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <section aria-labelledby="convite-titulo" className="w-full max-w-md rounded-xl bg-surface p-6 shadow-sm sm:p-8">
-        <p className="mb-6 text-sm font-semibold tracking-wide text-primary">S3C Condo</p>
+        <BrandHeader />
         {!res.ok ? (
           <>
             <h1 id="convite-titulo" className="mb-4 text-2xl font-semibold">

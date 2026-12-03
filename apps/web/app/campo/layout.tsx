@@ -4,7 +4,7 @@ import type { CurrentTenantResponse, MeResponse } from '@s3c/contracts';
 import { FieldShell } from '@/components/field/field-shell';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'S3C Campo', manifest: '/manifest.webmanifest', appleWebApp: { capable: true, title: 'S3C Campo', statusBarStyle: 'default' } };
+export const metadata: Metadata = { title: 'MEUCONDOMINIO Campo', manifest: '/manifest.webmanifest', appleWebApp: { capable: true, title: 'MEUCONDOMINIO Campo', statusBarStyle: 'default' } };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0B3D91' };
 export const dynamic = 'force-dynamic';
 

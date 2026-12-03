@@ -1,7 +1,8 @@
 {
   "realm": "s3c",
   "enabled": true,
-  "displayName": "S3C Condo",
+  "displayName": "MEUCONDOMINIO",
+  "loginTheme": "s3c",
   "internationalizationEnabled": true,
   "supportedLocales": [
     "pt-BR"
@@ -33,7 +34,7 @@
   "clients": [
     {
       "clientId": "s3c-web",
-      "name": "S3C Condo Web",
+      "name": "MEUCONDOMINIO Web",
       "publicClient": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
@@ -64,12 +65,12 @@
     },
     {
       "clientId": "s3c-api",
-      "name": "S3C Condo API",
+      "name": "MEUCONDOMINIO API",
       "bearerOnly": true
     },
     {
       "clientId": "s3c-api-admin",
-      "name": "S3C Condo API (administração de usuários)",
+      "name": "MEUCONDOMINIO API (administração de usuários)",
       "publicClient": false,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,

@@ -10,7 +10,7 @@ import type { AssigneeOption } from '@s3c/contracts';
 import { apiGet } from '@/lib/api';
 import { requireMaintenance } from '@/lib/maintenance-guard';
 
-export const metadata: Metadata = { title: 'Ordem de serviço — S3C Condo' };
+export const metadata: Metadata = { title: 'Ordem de serviço — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 export default async function WorkOrderPage({ params, searchParams }: { params: { id: string }; searchParams: { garantia?: string } }) {

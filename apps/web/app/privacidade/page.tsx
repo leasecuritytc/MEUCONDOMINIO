@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { PRIVACY_VERSION as VERSION } from '@s3c/contracts';
 
-export const metadata: Metadata = { title: 'Política de Privacidade — S3C Condo' };
+export const metadata: Metadata = { title: 'Política de Privacidade — MEUCONDOMINIO' };
 
 export default function Page() {
   return (

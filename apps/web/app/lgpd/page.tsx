@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { LgpdRequestForm } from '@/components/lgpd/forms';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Meus dados e privacidade — S3C Condo' };
+export const metadata: Metadata = { title: 'Meus dados e privacidade — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 const day = (d: string) => d.slice(0, 10).split('-').reverse().join('/');

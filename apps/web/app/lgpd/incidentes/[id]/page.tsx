@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { IncidentActions, ReportButton } from '@/components/lgpd/incident-forms';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Incidente — S3C Condo' };
+export const metadata: Metadata = { title: 'Incidente — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 export default async function IncidentPage({ params }: { params: { id: string } }) {

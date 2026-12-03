@@ -132,7 +132,7 @@ export function AcceptExisting({ token, preview, loggedIn }: { token: string; pr
   if (!loggedIn) {
     return (
       <div className="space-y-4">
-        <p className="text-sm">Você já tem conta na S3C Condo. Entre para aceitar o convite.</p>
+        <p className="text-sm">Você já tem conta no MEUCONDOMINIO. Entre para aceitar o convite.</p>
         <a href={`/login?returnTo=${encodeURIComponent(`/convite/${token}`)}`} className={`${buttonPrimary} w-full`}>
           Entrar para aceitar
         </a>

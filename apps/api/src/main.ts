@@ -13,7 +13,7 @@ async function bootstrap(): Promise<void> {
   // IP real do cliente quando a API está atrás do web (BFF) ou do balanceador.
   http.set('trust proxy', process.env.TRUST_PROXY ?? 'loopback');
   await app.listen(config.port);
-  console.log(`API S3C Condo ouvindo na porta ${config.port}`);
+  console.log(`API MEUCONDOMINIO ouvindo na porta ${config.port}`);
 }
 
 void bootstrap();

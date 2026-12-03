@@ -5,7 +5,7 @@ import type { CurrentTenantResponse, MyUnitSummary, TenantProfileView } from '@s
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Minha unidade — S3C Condo' };
+export const metadata: Metadata = { title: 'Minha unidade — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 export default async function MyUnitsPage() {
