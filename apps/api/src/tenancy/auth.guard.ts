@@ -37,7 +37,7 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   private keySet() {
-    this.jwks ??= createRemoteJWKSet(new URL(`${config.oidcIssuer()}/protocol/openid-connect/certs`));
+    this.jwks ??= createRemoteJWKSet(new URL(`${config.oidcInternalBase()}/protocol/openid-connect/certs`));
     return this.jwks;
   }
 

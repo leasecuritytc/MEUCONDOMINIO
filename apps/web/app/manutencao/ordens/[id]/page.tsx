@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { WO_ORIGIN_LABELS, WO_STATUS_LABELS, APPROVAL_LEVEL_LABELS, type SupplierView, type WorkOrderDetail } from '@s3c/contracts';
+import { WO_ORIGIN_LABELS, WO_STATUS_LABELS, APPROVAL_LEVEL_LABELS, describeWorkOrderEvent, type SupplierView, type WorkOrderDetail } from '@s3c/contracts';
 import { PageHeader } from '@/components/shell/page-header';
 import { Alert } from '@/components/ui/field';
 import { WoBadge, brl, dateTime, day } from '@/components/maintenance/common';
@@ -45,8 +45,7 @@ export default async function WorkOrderPage({ params, searchParams }: { params: 
         <ol className="space-y-1 text-sm">
           {w.events.map((e, i) => (
             <li key={i}>
-              <span className="text-ink-muted">{dateTime(e.at)}</span> · {e.actor ?? 'Sistema'} · {e.to ? WO_STATUS_LABELS[e.to as keyof typeof WO_STATUS_LABELS] ?? e.to : e.kind}
-              {e.note && e.kind !== 'quote_added' && e.kind !== 'quote_selected' ? `: ${e.note}` : ''}
+              <span className="text-ink-muted">{dateTime(e.at)}</span> · {e.actor ?? 'Sistema'} · {describeWorkOrderEvent(e)}
             </li>
           ))}
         </ol>

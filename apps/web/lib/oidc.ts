@@ -15,8 +15,10 @@ export async function pkceChallenge(verifier: string): Promise<string> {
 }
 
 const endpoints = () => {
-  const base = `${env.oidcIssuer()}/protocol/openid-connect`;
-  return { auth: `${base}/auth`, token: `${base}/token`, logout: `${base}/logout`, jwks: `${base}/certs` };
+  // "auth" vai para o navegador (endereço público); os demais são chamados pelo servidor.
+  const pub = `${env.oidcIssuer()}/protocol/openid-connect`;
+  const internal = `${env.oidcInternalBase()}/protocol/openid-connect`;
+  return { auth: `${pub}/auth`, token: `${internal}/token`, logout: `${internal}/logout`, jwks: `${internal}/certs` };
 };
 
 export const redirectUri = () => `${env.appUrl()}/api/auth/callback`;

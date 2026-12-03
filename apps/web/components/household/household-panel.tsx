@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { MAX_DECLARED_RESIDENTS, OCCUPANCY_STATUSES, OCCUPANCY_STATUS_LABELS, effectiveDeclared, householdInputSchema, type HouseholdView, type OccupancyStatus } from '@s3c/contracts';
+import { MAX_DECLARED_RESIDENTS, OCCUPANCY_STATUSES, OCCUPANCY_STATUS_LABELS, effectiveDeclared, householdInputSchema, type HouseholdView, type OccupancyStatus, formatDateBR } from '@s3c/contracts';
 import { Alert, SelectField, buttonPrimary, buttonSecondary, inputClass } from '@/components/ui/field';
 import { bff } from '@/lib/client-api';
 import { validate } from '@/lib/form';
 
-const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : null);
+const fmt = (iso: string | null) => (iso ? formatDateBR(iso) : null);
 
 /**
  * Composição do lar (E2.6): situação da unidade, cadastrados × declarados e recadastramento.

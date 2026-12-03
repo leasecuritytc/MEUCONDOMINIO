@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AUDIT_RETENTION_YEARS } from '@s3c/contracts';
+import { AUDIT_RETENTION_YEARS, formatDateBR, formatDateTimeBR } from '@s3c/contracts';
 import { PageHeader } from '@/components/shell/page-header';
 import { VerifyButton } from '@/components/lgpd/forms';
 import { platformGet } from '@/lib/platform-guard';
@@ -23,7 +23,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Record
     <main className="mx-auto min-h-dvh w-full max-w-6xl space-y-6 px-4 py-8">
       <PageHeader title="Auditoria" subtitle="Registro imutável, visível só para o superadmin" back="/superadmin" />
       <p className="text-sm text-ink-muted">
-        {stats.total} registros em {stats.chains} cadeias{stats.oldest ? `, o mais antigo de ${new Date(stats.oldest).toLocaleDateString('pt-BR')}` : ''}. Guarda mínima: {AUDIT_RETENTION_YEARS} anos; nada é apagado nem alterado.
+        {stats.total} registros em {stats.chains} cadeias{stats.oldest ? `, o mais antigo de ${formatDateBR(stats.oldest)}` : ''}. Guarda mínima: {AUDIT_RETENTION_YEARS} anos; nada é apagado nem alterado.
       </p>
       <VerifyButton />
       <form method="get" className="grid gap-3 rounded-xl border border-ink-muted/20 bg-surface p-4 sm:grid-cols-3">
@@ -56,7 +56,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Record
           <tbody className="divide-y divide-ink-muted/10">
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className="p-3 tabular-nums">{new Date(r.occurredAt).toLocaleString('pt-BR')}</td>
+                <td className="p-3 tabular-nums">{formatDateTimeBR(r.occurredAt)}</td>
                 <td className="p-3 font-medium">{r.action}</td>
                 <td className="p-3">{r.resourceType ?? '—'}</td>
                 <td className="p-3"><span aria-hidden="true">{r.outcome === 'success' ? '✓ ' : '⚠ '}</span>{r.outcome === 'success' ? 'Sucesso' : r.outcome === 'denied' ? 'Negado' : 'Erro'}</td>

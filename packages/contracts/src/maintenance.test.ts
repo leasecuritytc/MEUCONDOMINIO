@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_MAINTENANCE_SETTINGS as S,
+  describeWorkOrderEvent,
   WO_STATUSES,
   WO_TRANSITIONS,
   addInterval,
@@ -114,5 +115,16 @@ describe('fornecedor e garantia', () => {
   });
   it('garantia a partir da conclusão', () => {
     expect(warrantyUntil('2026-12-01', 90)).toBe('2027-03-01');
+  });
+});
+
+describe('histórico da OS em português', () => {
+  it('traduz mudança de situação, atribuição e observação', () => {
+    expect(describeWorkOrderEvent({ kind: 'status_changed', to: 'scheduled' })).toBe('Situação: Agendada');
+    expect(describeWorkOrderEvent({ kind: 'assigned' })).toBe('Atribuída ao responsável');
+    expect(describeWorkOrderEvent({ kind: 'comment', note: 'Peça encomendada' })).toBe('Observação: Peça encomendada');
+  });
+  it('nunca mostra o código interno', () => {
+    expect(describeWorkOrderEvent({ kind: 'algo_novo' })).toBe('Atualização');
   });
 });

@@ -29,7 +29,7 @@ export class KeycloakAdminService {
 
   private async accessToken(): Promise<string> {
     if (this.token && this.token.expiresAt > Date.now() + 15_000) return this.token.value;
-    const res = await fetch(`${config.oidcIssuer()}/protocol/openid-connect/token`, {
+    const res = await fetch(`${config.oidcInternalBase()}/protocol/openid-connect/token`, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({

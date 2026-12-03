@@ -1,31 +1,7 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
-import {
-  OCCUPANCY_LABELS,
-  OCCUPANCY_RELATIONS,
-  PET_SIZES,
-  PET_SIZE_LABELS,
-  PET_SPECIES,
-  PET_SPECIES_LABELS,
-  UNIT_KINDS,
-  UNIT_KIND_LABELS,
-  VEHICLE_KINDS,
-  VEHICLE_KIND_LABELS,
-  endRecordSchema,
-  occupancyInputSchema,
-  personInputSchema,
-  petInputSchema,
-  unitInputSchema,
-  vehicleInputSchema,
-  type HouseholdView,
-  type OccupancyView,
-  type PersonSummary,
-  type PetView,
-  type StructureNode,
-  type UnitDetail,
-  type VehicleView,
-} from '@s3c/contracts';
+import { OCCUPANCY_LABELS, OCCUPANCY_RELATIONS, PET_SIZES, PET_SIZE_LABELS, PET_SPECIES, PET_SPECIES_LABELS, UNIT_KINDS, UNIT_KIND_LABELS, VEHICLE_KINDS, VEHICLE_KIND_LABELS, endRecordSchema, occupancyInputSchema, personInputSchema, petInputSchema, unitInputSchema, vehicleInputSchema, type HouseholdView, type OccupancyView, type PersonSummary, type PetView, type StructureNode, type UnitDetail, type VehicleView, formatDayBR } from '@s3c/contracts';
 import { Dialog } from '@/components/ui/dialog';
 import { Alert, Checkbox, Field, SelectField, buttonPrimary, buttonSecondary, inputClass } from '@/components/ui/field';
 import { bff } from '@/lib/client-api';
@@ -45,7 +21,7 @@ type Modal =
   | { kind: 'endPet'; pet: PetView }
   | null;
 
-const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR');
+const fmtDate = (d: string) => formatDayBR(d);
 const plateFmt = (p: string | null) => (p ? (/^[A-Z]{3}\d{4}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3)}` : p) : 'sem placa');
 
 /** Ficha da unidade (E2.2/E2.3): dados, moradores e vínculos, veículos e pets. */

@@ -22,7 +22,7 @@ services:
     ports: ["6379:6379"]
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0.7
+    image: keycloak/keycloak:26.0.7 # mesma imagem oficial do quay.io, também no Docker Hub
     command: ["start-dev", "--import-realm"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
@@ -33,14 +33,7 @@ services:
       # Usuários de desenvolvimento (casam com packages/db/seeds/dev.sql). Nunca em produção.
       - ./keycloak/s3c-users-0.json:/opt/keycloak/data/import/s3c-users-0.json:ro
 
-  minio:
-    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
-    command: ["server", "/data", "--console-address", ":9001"]
-    environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio_dev_password
-    ports: ["9000:9000", "9001:9001"]
-    volumes: [miniodata:/data]
+  # MinIO (anexos) entra com a sprint de anexos: a tag antiga deixou de existir no Docker Hub e nenhum código usa o serviço ainda.
 
   mailpit:
     image: axllent/mailpit:v1.21
@@ -48,4 +41,3 @@ services:
 
 volumes:
   pgdata:
-  miniodata:

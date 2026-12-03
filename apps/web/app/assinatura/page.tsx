@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { CATALOG_KIND_LABELS, type CurrentTenantResponse, type InvoiceView, type SubscriptionView } from '@s3c/contracts';
+import { CATALOG_KIND_LABELS, type CurrentTenantResponse, type InvoiceView, type SubscriptionView, formatDateBR } from '@s3c/contracts';
 import { PageHeader } from '@/components/shell/page-header';
 import { AcceptButton } from '@/components/billing/forms';
 import { InvBadge, SubBadge, Stat, bp, brl, day } from '@/components/billing/common';
@@ -61,7 +61,7 @@ export default async function SubscriptionPage() {
               </ul>
               <p className="mt-1 text-sm text-ink-muted">Vencimento todo dia {s.contract.billingDay}.</p>
               {s.contract.acceptedAt ? (
-                <p className="mt-2 text-sm"><span aria-hidden="true">✓ </span>Aceito por {s.contract.acceptedByName} em {new Date(s.contract.acceptedAt).toLocaleDateString('pt-BR')}.</p>
+                <p className="mt-2 text-sm"><span aria-hidden="true">✓ </span>Aceito por {s.contract.acceptedByName} em {formatDateBR(s.contract.acceptedAt)}.</p>
               ) : canAccept ? (
                 <div className="mt-3">
                   <AcceptButton />

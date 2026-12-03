@@ -1,0 +1,124 @@
+# Ambiente de teste completo (staging local) com dados de demonstração.
+#   docker compose -f infra/staging/docker-compose.yml up -d --build
+# Depois abra http://localhost:3000. Para recomeçar do zero: ... down -v
+# Guia, credenciais e roteiro de teste: docs/staging/README.md
+#
+# Segredos abaixo são só deste ambiente de teste. Nunca reutilize em produção.
+name: s3c-staging
+
+x-app-env: &app-env
+  NODE_ENV: staging # não é "production": o Asaas simulado (mock) e os seeds só funcionam fora de produção
+  TZ: America/Sao_Paulo
+  DATABASE_URL: postgres://s3c_app:s3c_app_dev@postgres:5432/s3c
+  DATABASE_ADMIN_URL: postgres://s3c_admin:s3c_admin_dev@postgres:5432/s3c
+  DATABASE_PLATFORM_URL: postgres://s3c_platform:s3c_platform_dev@postgres:5432/s3c
+  REDIS_URL: redis://redis:6379
+  # O navegador fala com o Keycloak em localhost:8080 (emissor dos tokens); os contêineres, em keycloak:8080.
+  OIDC_ISSUER: http://localhost:8080/realms/s3c
+  OIDC_INTERNAL_URL: http://keycloak:8080/realms/s3c
+  OIDC_AUDIENCE: s3c-api
+  KEYCLOAK_ADMIN_CLIENT_ID: s3c-api-admin
+  KEYCLOAK_ADMIN_CLIENT_SECRET: dev-only-s3c-api-admin-secret
+  APP_URL: http://localhost:3000
+  API_URL: http://api:3001
+  API_PORT: "3001"
+  WEB_ORIGIN: http://localhost:3000
+  SESSION_SECRET: staging-somente-teste-segredo-de-sessao-32+
+  CPF_HMAC_KEY: staging-somente-teste-chave-hmac-cpf-32+
+  PII_ENC_KEY: staging-somente-teste-chave-cifra-pii-32+
+  ASAAS_MOCK: "1"
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_dev
+      POSTGRES_DB: s3c
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../../packages/db/roles.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+      - ../postgres/02-owner.sql:/docker-entrypoint-initdb.d/02-owner.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d s3c"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+
+  keycloak:
+    # Mesma imagem oficial publicada no quay.io, aqui pelo Docker Hub.
+    image: keycloak/keycloak:26.0.7
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin_dev
+      # Emissor fixo no endereço que o navegador usa; chamadas internas (keycloak:8080) continuam aceitas.
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports: ["8080:8080"]
+    volumes:
+      # Banco interno do Keycloak persistido: o MFA configurado sobrevive a reinícios (zera só com down -v).
+      - kcdata:/opt/keycloak/data
+      - ../keycloak/s3c-realm.json:/opt/keycloak/data/import/s3c-realm.json:ro
+      - ../keycloak/s3c-users-0.json:/opt/keycloak/data/import/s3c-users-0.json:ro
+    healthcheck:
+      # A imagem não tem curl: testa a porta de saúde (9000) com bash.
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      retries: 40
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports: ["8025:8025"]
+
+  # Job de preparação: migrações + usuários base + dados de demonstração. Roda e termina.
+  setup:
+    build: { context: ../.., dockerfile: infra/staging/Dockerfile }
+    image: s3c-staging-app
+    environment: *app-env
+    command: ["sh", "-c", "node packages/db/scripts/migrate.mjs && node packages/db/scripts/seed.mjs && node apps/api/dist/demo/seed-demo.js"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    image: s3c-staging-app
+    environment: *app-env
+    working_dir: /app/apps/api
+    command: ["node", "--enable-source-maps", "dist/main.js"]
+    ports: ["3001:3001"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+      keycloak: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      retries: 20
+
+  web:
+    image: s3c-staging-app
+    environment:
+      <<: *app-env
+      NODE_ENV: production # o Next exige; o web não usa o Asaas diretamente
+
+    working_dir: /app/apps/web
+    command: ["node_modules/.bin/next", "start", "-p", "3000"]
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  worker:
+    image: s3c-staging-app
+    environment: *app-env
+    working_dir: /app/apps/worker
+    command: ["node", "--enable-source-maps", "dist/main.js"]
+    depends_on:
+      redis: { condition: service_started }
+
+volumes:
+  pgdata:
+  kcdata:

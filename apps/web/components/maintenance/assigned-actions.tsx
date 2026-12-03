@@ -43,6 +43,7 @@ export function AssignedActions({ wo }: { wo: AssignedWorkOrder }) {
   return (
     <div className="space-y-4">
       {err && <Alert kind="error">{err}</Alert>}
+      {wo.status === 'approved' && <Alert kind="info">OS aprovada e atribuída a você. A administração ainda vai marcar a data da visita; por enquanto dá para registrar observações.</Alert>}
       {wo.status === 'scheduled' && (
         <button type="button" className={buttonPrimary} onClick={() => call('start')}>
           Iniciar o serviço
