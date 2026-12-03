@@ -3,6 +3,9 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
+  DELIVERY_CHANNELS,
+  DELIVERY_CHANNEL_LABELS,
+  type DeliveryChannel,
   NOTICE_CATEGORIES,
   NOTICE_CATEGORY_LABELS,
   NOTICE_PRIORITIES,
@@ -41,6 +44,7 @@ export function NoticeForm({ notice, structures, structureLabel }: { notice?: No
   const [category, setCategory] = useState<NoticeCategory>(notice?.category ?? 'general');
   const [priority, setPriority] = useState<NoticePriority>(notice?.priority ?? 'normal');
   const [audience, setAudience] = useState<AudienceState>(notice ? fromAudience(notice.audience) : emptyAudience);
+  const [extra, setExtra] = useState<DeliveryChannel[]>(() => (notice?.channels ?? []).filter((c): c is DeliveryChannel => (DELIVERY_CHANNELS as readonly string[]).includes(c)));
   const [requiresAck, setRequiresAck] = useState(notice?.requiresAck ?? false);
   const [pinned, setPinned] = useState(notice?.pinned ?? false);
   const [expires, setExpires] = useState(toLocalInput(notice?.expiresAt));
@@ -73,7 +77,7 @@ export function NoticeForm({ notice, structures, structureLabel }: { notice?: No
       category,
       priority,
       audience: aud,
-      channels: ['in_app'],
+      channels: ['in_app', ...extra],
       requiresAck,
       pinned,
       expiresAt: toIso(expires),
@@ -212,6 +216,15 @@ export function NoticeForm({ notice, structures, structureLabel }: { notice?: No
                 </label>
               ))}
             </div>
+          )}
+          {!published && (
+            <fieldset className="space-y-2">
+              <legend className="mb-1 text-sm font-medium">Além do mural, avisar por</legend>
+              {DELIVERY_CHANNELS.map((c) => (
+                <Checkbox key={c} label={DELIVERY_CHANNEL_LABELS[c]} checked={extra.includes(c)} onChange={(e) => setExtra(e.target.checked ? [...extra, c] : extra.filter((x) => x !== c))} />
+              ))}
+              <p className="text-xs text-ink-muted">Só recebe quem tem o contato cadastrado e não recusou o canal. SMS e WhatsApp exigem a autorização da pessoa (em aviso urgente, vale se ela não tiver recusado) e o canal contratado.</p>
+            </fieldset>
           )}
           {!published && <Checkbox label="Exigir ciência (“Li e estou ciente”)" checked={requiresAck} onChange={(e) => setRequiresAck(e.target.checked)} />}
           <Checkbox label="Fixar no topo do mural (no máximo 3)" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />

@@ -21,6 +21,7 @@ import {
   type NoticeCategory,
 } from '@s3c/contracts';
 import type pg from 'pg';
+import { ChannelsService } from './channels.service';
 import { AuditService, type AuditEvent } from '../audit/audit.service';
 import { DbService } from '../db/db.service';
 import { mapPgError } from '../registry/registry.service';
@@ -71,6 +72,7 @@ export class NoticesService {
   constructor(
     private readonly db: DbService,
     private readonly audit: AuditService,
+    private readonly channels: ChannelsService,
   ) {}
 
   private async tx<T>(ctx: RequestContext, fn: (tx: pg.PoolClient) => Promise<T>): Promise<T> {
@@ -267,6 +269,9 @@ export class NoticesService {
       const bad = checkExpiry(n.expires_at, new Date());
       if (bad) throw invalid(bad);
       return { recipients: await this.doPublish(tx, ctx, n) };
+    }).then(async (r) => {
+      await this.channels.dispatch(ctx, id).catch(() => undefined); // o aviso já está no mural: erro de canal não desfaz a publicação
+      return r;
     });
   }
 
@@ -457,6 +462,7 @@ export class NoticesService {
          FROM unnest($3::uuid[], $4::uuid[], $5::boolean[]) AS x(person_id, unit_id, has_login) ON CONFLICT DO NOTHING`,
       [ctx.tenantId, n.id, people.map((p) => p.personId), people.map((p) => p.unitId), people.map((p) => p.hasLogin)],
     );
+    await this.channels.enqueue(tx, ctx, n.id, n.priority, n.channels, people.map((p) => p.personId));
     await tx.query(`UPDATE app.notices SET status='published', published_at=now(), recipients_count=$2, updated_at=now() WHERE id=$1`, [n.id, people.length]);
     await this.log(tx, ctx, 'notice.publish', n.id, { before: { status: n.status }, after: { status: 'published', recipients: people.length, priority: n.priority, requiresAck: n.requires_ack } });
     return people.length;
@@ -478,6 +484,7 @@ export class NoticesService {
           }
           await this.doPublish(tx, ctx, n);
         });
+        await this.channels.dispatch(ctx, id).catch(() => undefined);
       } catch {
         // Um aviso com problema (ex.: público vazio) volta a rascunho para a gestão corrigir.
         await this.tx(ctx, async (tx) => {

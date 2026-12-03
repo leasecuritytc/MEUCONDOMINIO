@@ -29,6 +29,7 @@ export default async function NoticesPage() {
           </Link>
         </p>
       )}
+      <p className="mb-4"><Link href="/avisos/preferencias" className="inline-flex min-h-[44px] items-center text-sm font-medium text-primary underline underline-offset-2">Como quero ser avisado</Link></p>
       {!notices.ok && <p role="alert" className="mb-4 text-danger">Não foi possível carregar os avisos. Tente de novo.</p>}
       <Mural notices={notices.ok ? notices.data : []} />
     </main>

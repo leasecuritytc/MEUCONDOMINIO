@@ -13,6 +13,7 @@ import { RegistryService } from './registry/registry.service';
 import { HouseholdController, MyUnitController } from './household/household.controller';
 import { HouseholdService } from './household/household.service';
 import { MyUnitService } from './household/my-unit.service';
+import { ChannelsService } from './notices/channels.service';
 import { NoticesController } from './notices/notices.controller';
 import { NoticesService } from './notices/notices.service';
 import { AsaasWebhookController, FinanceController } from './finance/finance.controller';
@@ -32,6 +33,6 @@ import { MeController } from './tenancy/me.controller';
 
 @Module({
   controllers: [HealthController, MeController, SessionsController, InvitationsController, PublicInvitationsController, PlatformController, RegistryController, StaffController, HouseholdController, MyUnitController, NoticesController, TicketsController, FinanceController, AsaasWebhookController, MaintenanceController, PlatformBillingController, SubscriptionController, PlatformAsaasWebhookController, LgpdController, PlatformAuditController],
-  providers: [DbService, AuditService, AuthGuard, KeycloakAdminService, InvitationsService, RegistryService, RegistryImportService, StaffService, HouseholdService, MyUnitService, NoticesService, TicketsService, FinanceService, MaintenanceService, BillingService, LgpdService],
+  providers: [DbService, AuditService, AuthGuard, KeycloakAdminService, InvitationsService, RegistryService, RegistryImportService, StaffService, HouseholdService, MyUnitService, NoticesService, TicketsService, FinanceService, MaintenanceService, BillingService, LgpdService, ChannelsService],
 })
 export class AppModule {}
