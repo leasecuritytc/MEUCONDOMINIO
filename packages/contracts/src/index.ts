@@ -24,3 +24,5 @@ export * from './datetime.js';
 export * from './channels.js';
 export * from './incidents.js';
 export * from './fiscal.js';
+export * from './platform.js';
+export * from './reports.js';

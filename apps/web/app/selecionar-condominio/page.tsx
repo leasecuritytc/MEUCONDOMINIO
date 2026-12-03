@@ -32,18 +32,20 @@ export default async function SelectTenantPage({ searchParams }: { searchParams:
 
   return (
     <Shell name={user.displayName}>
-      {user.isPlatformAdmin && (
+      {user.platformLevel && (
         <a
           href="/superadmin"
           className="mb-4 flex min-h-[44px] items-center justify-center rounded-lg border border-primary/40 px-4 text-sm font-semibold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          Abrir console do superadmin
+          {user.isPlatformAdmin ? 'Abrir console do superadmin' : 'Abrir console da plataforma'}
         </a>
       )}
       {memberships.length === 0 ? (
         <p className="rounded-lg bg-surface-muted p-4 text-sm">
           {user.isPlatformAdmin
             ? 'Nenhum condomínio cadastrado ainda. Cadastre o primeiro pelo console do superadmin.'
+            : user.platformLevel
+            ? 'Como admin da plataforma, você trabalha pelo console acima, nas áreas liberadas pelo superadmin.'
             : 'Você ainda não tem vínculo ativo com nenhum condomínio.'}
         </p>
       ) : (

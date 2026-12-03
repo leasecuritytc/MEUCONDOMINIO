@@ -30,8 +30,10 @@ export interface IdentityContext {
   userAgent: string;
   /** Momento (epoch, s) da última autenticação completa (claim auth_time). */
   authTime?: number;
-  /** Preenchido nas rotas @PlatformAdmin (superadmin conferido + MFA). */
+  /** Preenchido nas rotas @PlatformAdmin (administrador conferido + MFA). */
   platformUserId?: string;
+  /** 'superadmin' (único) ou 'admin' subordinado com escopo. */
+  platformLevel?: 'superadmin' | 'admin';
 }
 
 /** Step-up: a autenticação com segundo fator precisa ser recente (padrão: 5 minutos). */

@@ -4,7 +4,7 @@ import { cancelInputSchema, catalogItemInputSchema, reasonSchema, resellerInputS
 import { parseBody } from '../common/validation';
 import { AuthGuard } from '../tenancy/auth.guard';
 import { Ctx, Identity } from '../tenancy/ctx.decorator';
-import { FreshMfa, PlatformAdmin, RequirePermission } from '../tenancy/decorators';
+import { FreshMfa, PlatformAdmin, PlatformScope, RequirePermission } from '../tenancy/decorators';
 import type { IdentityContext, RequestContext } from '../tenancy/request-context';
 import { BillingService, type Actor } from './billing.service';
 import { CommissionsService } from './commissions.service';
@@ -14,10 +14,11 @@ const uuid = new ParseUUIDPipe();
 const cycleSchema = z.object({ cycle: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Ciclo inválido (AAAA-MM)') });
 const actor = (id: IdentityContext): Actor => ({ userId: id.platformUserId!, ip: id.ip, userAgent: id.userAgent, sessionId: id.sessionId });
 
-/** Billing da plataforma, lado SECURITY3C (M13). Só superadmin com MFA. */
+/** Billing da plataforma, lado SECURITY3C (M13). Superadmin ou admin com o escopo "billing", sempre com MFA. */
 @Controller('platform/billing')
 @UseGuards(AuthGuard)
 @PlatformAdmin()
+@PlatformScope('billing')
 export class PlatformBillingController {
   constructor(
     private readonly svc: BillingService,
@@ -164,6 +165,7 @@ export class PlatformAsaasWebhookController {
 @Controller('platform/commissions')
 @UseGuards(AuthGuard)
 @PlatformAdmin()
+@PlatformScope('commissions')
 export class PlatformCommissionsController {
   constructor(private readonly svc: CommissionsService) {}
 

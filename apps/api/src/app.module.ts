@@ -6,7 +6,11 @@ import { KeycloakAdminService } from './identity/keycloak-admin.service';
 import { SessionsController } from './identity/sessions.controller';
 import { InvitationsController, PublicInvitationsController } from './invitations/invitations.controller';
 import { InvitationsService } from './invitations/invitations.service';
+import { PlatformAdminsController } from './platform/admins.controller';
+import { PlatformAdminsService } from './platform/admins.service';
 import { PlatformController } from './platform/platform.controller';
+import { PlatformReportsController, ReportRequestsController } from './reports/reports.controller';
+import { ReportsService } from './reports/reports.service';
 import { RegistryController } from './registry/registry.controller';
 import { RegistryImportService } from './registry/import.service';
 import { RegistryService } from './registry/registry.service';
@@ -35,7 +39,7 @@ import { AuthGuard } from './tenancy/auth.guard';
 import { MeController } from './tenancy/me.controller';
 
 @Module({
-  controllers: [HealthController, MeController, SessionsController, InvitationsController, PublicInvitationsController, PlatformController, RegistryController, StaffController, HouseholdController, MyUnitController, NoticesController, TicketsController, FinanceController, AsaasWebhookController, MaintenanceController, PlatformBillingController, SubscriptionController, PlatformCommissionsController, PlatformAsaasWebhookController, LgpdController, PlatformAuditController, IncidentsController, PlatformIncidentsController],
-  providers: [DbService, AuditService, AuthGuard, KeycloakAdminService, InvitationsService, RegistryService, RegistryImportService, StaffService, HouseholdService, MyUnitService, NoticesService, TicketsService, FinanceService, MaintenanceService, BillingService, LgpdService, ChannelsService, IncidentsService, NfseService, CommissionsService],
+  controllers: [HealthController, MeController, SessionsController, InvitationsController, PublicInvitationsController, PlatformController, RegistryController, StaffController, HouseholdController, MyUnitController, NoticesController, TicketsController, FinanceController, AsaasWebhookController, MaintenanceController, PlatformBillingController, SubscriptionController, PlatformCommissionsController, PlatformAsaasWebhookController, LgpdController, PlatformAuditController, IncidentsController, PlatformIncidentsController, PlatformAdminsController, ReportRequestsController, PlatformReportsController],
+  providers: [DbService, AuditService, AuthGuard, KeycloakAdminService, InvitationsService, RegistryService, RegistryImportService, StaffService, HouseholdService, MyUnitService, NoticesService, TicketsService, FinanceService, MaintenanceService, BillingService, LgpdService, ChannelsService, IncidentsService, NfseService, CommissionsService, PlatformAdminsService, ReportsService],
 })
 export class AppModule {}

@@ -6,10 +6,10 @@ import { DbService } from '../db/db.service';
 import { InvitationsService } from '../invitations/invitations.service';
 import { AuthGuard } from '../tenancy/auth.guard';
 import { Identity } from '../tenancy/ctx.decorator';
-import { PlatformAdmin } from '../tenancy/decorators';
+import { PlatformAdmin, PlatformScope } from '../tenancy/decorators';
 import type { IdentityContext } from '../tenancy/request-context';
 
-/** Console do superadmin (E1.5). Exige superadmin ativo e MFA; usa o usuário de banco da plataforma. */
+/** Console da plataforma (E1.5). Exige MFA; superadmin ou admin com o escopo da rota (ADR-0022). */
 @Controller('platform')
 @UseGuards(AuthGuard)
 @PlatformAdmin()
@@ -21,6 +21,7 @@ export class PlatformController {
   ) {}
 
   @Get('tenants')
+  @PlatformScope('tenants.read')
   async tenants(): Promise<PlatformTenantListItem[]> {
     return this.db.withPlatform(async (tx) => {
       const { rows } = await tx.query<{
@@ -48,6 +49,7 @@ export class PlatformController {
 
   /** Cadastra o contratante em teste (trial) e convida o síndico, numa única transação auditada. */
   @Post('tenants')
+  @PlatformScope('tenants.provision')
   async provision(@Identity() id: IdentityContext, @Body() body: unknown): Promise<ProvisionTenantResponse> {
     const b = parseBody(tenantOnboardingRequestSchema, body);
     const cnpj = b.cnpj.replace(/\D/g, '');
