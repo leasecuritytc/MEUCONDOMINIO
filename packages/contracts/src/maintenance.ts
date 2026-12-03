@@ -408,6 +408,10 @@ export interface AssignedWorkOrder {
   checklist: { text: string; done: boolean }[];
   /** Comentários e mudanças de estado; nunca valores. */
   notes: { at: string; actor: string | null; kind: string; text: string | null }[];
+  /** Chegadas e saídas do executante (app de campo). */
+  visits: { arrivedAt: string; leftAt: string | null }[];
+  /** Há visita aberta: o executante está no local. */
+  onSite: boolean;
 }
 /** Estados em que o executante age; depois de concluída só a gestão decide (aceitar ou recusar). */
 export const ASSIGNEE_ACTIVE_STATUSES: readonly WorkOrderStatus[] = ['scheduled', 'in_progress', 'on_hold', 'rejected'];
@@ -434,4 +438,64 @@ export function describeWorkOrderEvent(e: { kind: string; to?: string | null; no
     e.kind === 'status_changed' && e.to ? `Situação: ${WO_STATUS_LABELS[e.to as WorkOrderStatus] ?? e.to}` : (WO_EVENT_LABELS[e.kind] ?? 'Atualização');
   const showNote = e.note && e.kind !== 'quote_added' && e.kind !== 'quote_selected';
   return showNote ? `${base}: ${e.note}` : base;
+}
+
+// ---------- App de campo (fase 2, item 4) ----------
+
+/** Ações do executante que o app de campo envia (ao vivo ou, sem sinal, da fila). */
+export const FIELD_ACTIONS = ['start', 'hold', 'resume', 'checklist', 'notes', 'complete', 'arrive', 'leave'] as const;
+export type FieldAction = (typeof FIELD_ACTIONS)[number];
+export const FIELD_ACTION_LABELS: Record<FieldAction, string> = {
+  start: 'Iniciar o serviço', hold: 'Pausar', resume: 'Retomar', checklist: 'Checklist', notes: 'Observação', complete: 'Concluir', arrive: 'Cheguei ao local', leave: 'Saí do local',
+};
+export const idempotencyKeySchema = z.string().uuid();
+/** Visita: o horário vem do aparelho (pode ter sido feita sem sinal). Aceita até 72 h atrás e até 5 min à frente. */
+export const visitSchema = z.object({ at: z.string().datetime({ offset: true }).optional() });
+export const VISIT_MAX_AGE_MS = 72 * 3_600_000;
+export function visitMoment(at: string | undefined, now = Date.now()): { ok: true; iso: string } | { ok: false; message: string } {
+  if (!at) return { ok: true, iso: new Date(now).toISOString() };
+  const t = Date.parse(at);
+  if (t > now + 5 * 60_000) return { ok: false, message: 'O horário informado está no futuro' };
+  if (t < now - VISIT_MAX_AGE_MS) return { ok: false, message: 'O horário informado é antigo demais (limite de 72 horas)' };
+  return { ok: true, iso: new Date(t).toISOString() };
+}
+/** "1 h 20 min" a partir de milissegundos. */
+export function formatDuration(ms: number): string {
+  const min = Math.max(0, Math.round(ms / 60_000));
+  const h = Math.floor(min / 60);
+  return h ? `${h} h ${String(min % 60).padStart(2, '0')} min` : `${min} min`;
+}
+
+export interface FieldDay { onSite: AssignedWorkOrder[]; inProgress: AssignedWorkOrder[]; today: AssignedWorkOrder[]; late: AssignedWorkOrder[]; upcoming: AssignedWorkOrder[]; waiting: AssignedWorkOrder[]; done: AssignedWorkOrder[] }
+const dayBR = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(iso));
+/** Agenda do dia do executante (fuso de Brasília): no local primeiro, depois em andamento, hoje, atrasadas, próximas, aguardando data e concluídas. */
+export function fieldDay(list: readonly AssignedWorkOrder[], now = new Date().toISOString()): FieldDay {
+  const today = dayBR(now);
+  const out: FieldDay = { onSite: [], inProgress: [], today: [], late: [], upcoming: [], waiting: [], done: [] };
+  for (const w of list) {
+    if (w.status === 'completed') out.done.push(w);
+    else if (w.onSite) out.onSite.push(w);
+    else if (w.status === 'in_progress' || w.status === 'on_hold') out.inProgress.push(w);
+    else if (!w.scheduledFor) out.waiting.push(w);
+    else {
+      const d = dayBR(w.scheduledFor);
+      (d === today ? out.today : d < today ? out.late : out.upcoming).push(w);
+    }
+  }
+  return out;
+}
+
+/** Efeito local de uma ação do app de campo, para o aparelho mostrar o estado real mesmo antes de enviar (sem sinal). Não decide nada: o servidor revalida tudo. */
+export function applyFieldAction(wo: AssignedWorkOrder, action: FieldAction, body: Record<string, unknown> = {}, at = new Date().toISOString()): AssignedWorkOrder {
+  const note = (text: string): AssignedWorkOrder['notes'][number] => ({ at, actor: null, kind: 'comment', text });
+  switch (action) {
+    case 'start':
+    case 'resume': return { ...wo, status: 'in_progress' };
+    case 'hold': return { ...wo, status: 'on_hold', notes: [note(`Pausada: ${String(body.reason ?? '')}`), ...wo.notes] };
+    case 'checklist': return { ...wo, checklist: Array.isArray(body.items) ? (body.items as AssignedWorkOrder['checklist']) : wo.checklist };
+    case 'notes': return { ...wo, notes: [note(String(body.note ?? '')), ...wo.notes] };
+    case 'complete': return { ...wo, status: 'completed', onSite: false, visits: wo.visits.map((v) => (v.leftAt ? v : { ...v, leftAt: at })) };
+    case 'arrive': return wo.onSite ? wo : { ...wo, onSite: true, visits: [{ arrivedAt: at, leftAt: null }, ...wo.visits] };
+    case 'leave': return { ...wo, onSite: false, visits: wo.visits.map((v) => (v.leftAt ? v : { ...v, leftAt: at })) };
+  }
 }

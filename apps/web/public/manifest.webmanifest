@@ -1,0 +1,17 @@
+{
+  "name": "S3C Condo — Campo",
+  "short_name": "S3C Campo",
+  "description": "Ordens de serviço do prestador e do zelador, com chegada, checklist e registro, mesmo sem sinal.",
+  "lang": "pt-BR",
+  "start_url": "/campo",
+  "scope": "/campo",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F6FA",
+  "theme_color": "#0B3D91",
+  "icons": [
+    { "src": "/icons/campo-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/campo-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/campo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
