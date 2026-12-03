@@ -33,6 +33,11 @@ export default async function LgpdPage() {
             Pedidos dos titulares
           </Link>
         )}
+        {manage && (
+          <Link href="/lgpd/incidentes" className="inline-flex min-h-[44px] items-center rounded-lg border border-ink-muted/30 px-4 text-sm font-medium hover:border-primary">
+            Incidentes de segurança
+          </Link>
+        )}
       </div>
       <LgpdRequestForm />
       <section aria-labelledby="meus">

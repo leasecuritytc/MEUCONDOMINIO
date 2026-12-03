@@ -1,10 +1,11 @@
 import { Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
-import { lgpdRequestInputSchema, lgpdResolveSchema } from '@s3c/contracts';
+import { incidentAnpdSchema, incidentAssessSchema, incidentCloseSchema, incidentInputSchema, incidentNoteSchema, incidentSubjectsSchema, lgpdRequestInputSchema, lgpdResolveSchema } from '@s3c/contracts';
 import { parseBody } from '../common/validation';
 import { AuthGuard } from '../tenancy/auth.guard';
 import { Ctx, Identity } from '../tenancy/ctx.decorator';
 import { PlatformAdmin, RequirePermission } from '../tenancy/decorators';
 import type { IdentityContext, RequestContext } from '../tenancy/request-context';
+import { IncidentsService } from './incidents.service';
 import { LgpdService, type ActorLike, type AuditFilter } from './lgpd.service';
 
 const uuid = new ParseUUIDPipe();
@@ -93,5 +94,84 @@ export class PlatformAuditController {
   @Get(':id')
   detail(@Param('id') id: string) {
     return this.svc.auditDetail(/^\d{1,18}$/.test(id) ? id : '0');
+  }
+}
+
+/** Incidentes de segurança com dados pessoais (LGPD art. 48): o síndico e o administrador conduzem, com o encarregado. */
+@Controller('lgpd/incidents')
+@UseGuards(AuthGuard)
+export class IncidentsController {
+  constructor(private readonly svc: IncidentsService) {}
+
+  @Get()
+  @RequirePermission('lgpd.manage')
+  list(@Ctx() ctx: RequestContext) {
+    return this.svc.list(ctx);
+  }
+
+  @Post()
+  @RequirePermission('lgpd.manage')
+  create(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    return this.svc.create(ctx, parseBody(incidentInputSchema, body));
+  }
+
+  @Get(':id')
+  @RequirePermission('lgpd.manage')
+  get(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    return this.svc.get(ctx, id);
+  }
+
+  @Post(':id/assess')
+  @HttpCode(204)
+  @RequirePermission('lgpd.manage')
+  assess(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    return this.svc.assess(ctx, id, parseBody(incidentAssessSchema, body));
+  }
+
+  @Post(':id/note')
+  @HttpCode(204)
+  @RequirePermission('lgpd.manage')
+  note(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    return this.svc.note(ctx, id, parseBody(incidentNoteSchema, body).text);
+  }
+
+  @Post(':id/anpd')
+  @HttpCode(204)
+  @RequirePermission('lgpd.manage')
+  anpd(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    return this.svc.anpdReported(ctx, id, parseBody(incidentAnpdSchema, body));
+  }
+
+  @Post(':id/subjects')
+  @HttpCode(204)
+  @RequirePermission('lgpd.manage')
+  subjects(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    return this.svc.subjectsNotified(ctx, id, parseBody(incidentSubjectsSchema, body));
+  }
+
+  @Post(':id/close')
+  @HttpCode(204)
+  @RequirePermission('lgpd.manage')
+  close(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    return this.svc.close(ctx, id, parseBody(incidentCloseSchema, body).reason);
+  }
+
+  @Get(':id/report')
+  @RequirePermission('lgpd.manage')
+  report(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    return this.svc.report(ctx, id);
+  }
+}
+
+/** Painel do superadmin: incidentes em aberto em todos os condomínios. */
+@Controller('platform/incidents')
+@UseGuards(AuthGuard)
+@PlatformAdmin()
+export class PlatformIncidentsController {
+  constructor(private readonly svc: IncidentsService) {}
+
+  @Get()
+  overview() {
+    return this.svc.platformOverview();
   }
 }
