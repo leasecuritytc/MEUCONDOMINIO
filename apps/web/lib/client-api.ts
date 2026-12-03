@@ -8,7 +8,7 @@ export type ClientResult<T> = { ok: true; data: T } | { ok: false; status: numbe
  * Chamada do navegador ao BFF (/api/bff/...). O BFF acrescenta o token e o condomínio.
  * Se a API pedir MFA, redireciona para o step-up e volta para a página atual.
  */
-export async function bff<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<ClientResult<T>> {
+export async function bff<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<ClientResult<T>> {
   const res = await fetch(`/api/bff/${path}`, {
     method,
     headers: body ? { 'content-type': 'application/json' } : undefined,

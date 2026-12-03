@@ -10,3 +10,4 @@ export * from './domain.js';
 export * from './auth.js';
 export * from './rbac.js';
 export * from './invitations.js';
+export * from './registry.js';

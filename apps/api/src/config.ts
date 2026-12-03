@@ -19,4 +19,6 @@ export const config = {
   appUrl: () => required('APP_URL').replace(/\/$/, ''),
   /** Chave do HMAC de CPF (o CPF em claro nunca é gravado em app.users). */
   cpfHmacKey: () => required('CPF_HMAC_KEY'),
+  /** Chave da cifra de dados pessoais (CPF). Em produção, chave de dados do KMS. */
+  piiEncKey: () => required('PII_ENC_KEY'),
 };

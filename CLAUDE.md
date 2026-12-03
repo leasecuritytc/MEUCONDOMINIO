@@ -5,7 +5,7 @@ Idioma de UI, mensagens, commits e documentação: **português do Brasil**.
 
 ## Invariantes que nunca podem ser quebrados
 
-1. **Isolamento por condomínio:** toda tabela de negócio tem `tenant_id NOT NULL` + política RLS. A API acessa o banco só via `DbService.withTenant`. Toda tabela nova exige teste de isolamento em `packages/db/test`.
+1. **Isolamento por condomínio:** toda tabela de negócio tem `tenant_id NOT NULL` + política RLS, e relações entre tabelas usam chave estrangeira composta `(tenant_id, id)`. A API acessa o banco só via `DbService.withTenant`. Toda tabela nova exige teste de isolamento em `packages/db/test`.
 2. **Dinheiro em centavos inteiros** (`Cents` de `@s3c/contracts`). Nunca `float`. Rateios com `allocate()` (soma exata).
 3. **Auditoria:** toda ação de criar/alterar/encerrar chama `AuditService.record` na mesma transação. A API nunca lê `audit.audit_log`; leitura é exclusiva do superadmin.
 4. **Asaas (conta do condomínio):** o adapter não pode ter transferência, saque ou alteração de conta bancária. A chave de API nunca é devolvida ao cliente nem registrada em log.
