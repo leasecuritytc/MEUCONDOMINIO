@@ -89,9 +89,12 @@ export function RegistryBrowser({ structures, initialUnits, canWrite }: { struct
           <input id="busca-unidade" type="search" value={search} onChange={(e) => setSearch(e.target.value)} className={`${inputClass} border-ink-muted/30`} />
         </div>
         {canWrite && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Link href="/cadastro/estrutura" className={buttonSecondary}>
               Estrutura e lote
+            </Link>
+            <Link href="/cadastro/importar" className={buttonSecondary}>
+              Importar planilha
             </Link>
             <button type="button" className={buttonPrimary} onClick={() => (setErrors({}), setBanner(null), setOpen(true))}>
               Nova unidade
