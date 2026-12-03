@@ -18,6 +18,7 @@ const MODULES: Array<{ title: string; description: string; permission: Permissio
   { title: 'Minha unidade', description: 'Moradores, veículos, pets e colaboradores do seu lar', permission: 'own_unit.read', href: '/minha-unidade' },
   { title: 'Colaboradores', description: 'Equipe, funcionários das unidades e terceirizadas', permission: 'staff.read', href: '/colaboradores' },
   { title: 'Minha assinatura', description: 'Contrato, faturas da plataforma e situação da conta', permission: 'subscription.read', href: '/assinatura' },
+  { title: 'Relatórios e documentação', description: 'Peça à SECURITY3C relatórios para consultoria, assembleia ou banco', permission: 'report.request', href: '/relatorios' },
   { title: 'Meus dados e privacidade', description: 'Pedidos LGPD e cópia dos seus dados', permission: 'lgpd.request', href: '/lgpd' },
   { title: 'App de campo', description: 'Sua agenda, chegada ao local e checklist, mesmo sem sinal', permission: 'maintenance.assigned', href: '/campo' },
   { title: 'Minhas ordens de serviço', description: 'As OS atribuídas a você', permission: 'maintenance.assigned', href: '/minhas-os' },

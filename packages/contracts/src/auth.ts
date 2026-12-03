@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { PlatformLevel, PlatformScope } from './platform.js';
 import { EMAIL_RE, isValidCPF, isValidCNPJ } from './validators.js';
 import { ROLES, type Role } from './domain.js';
 import type { Permission } from './rbac.js';
@@ -120,7 +121,11 @@ export interface ApiError {
 
 /** Resposta de GET /me (não exige condomínio selecionado). */
 export interface MeResponse {
-  user: { id: string; displayName: string; isPlatformAdmin: boolean };
+  /**
+   * isPlatformAdmin = é O superadmin (único). platformLevel/platformScopes também cobrem os
+   * admins subordinados, que usam só as áreas do console liberadas pelo superadmin.
+   */
+  user: { id: string; displayName: string; isPlatformAdmin: boolean; platformLevel: PlatformLevel | null; platformScopes: PlatformScope[] };
   authLevel: 'aal1' | 'aal2';
   memberships: Array<{ tenantId: string; tenantName: string; roles: Role[]; mfaRequired: boolean }>;
 }

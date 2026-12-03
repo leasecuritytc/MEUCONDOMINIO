@@ -1,5 +1,5 @@
 import { Controller, ForbiddenException, Get, UseGuards } from '@nestjs/common';
-import { permissionsOf, requiresMfa, type CurrentTenantResponse, type MeResponse } from '@s3c/contracts';
+import { PLATFORM_SCOPES, permissionsOf, requiresMfa, type CurrentTenantResponse, type MeResponse, type PlatformLevel, type PlatformScope } from '@s3c/contracts';
 import { AuditService } from '../audit/audit.service';
 import { DbService } from '../db/db.service';
 import { AuthGuard } from './auth.guard';
@@ -19,7 +19,7 @@ export class MeController {
   @Get()
   @NoTenant()
   async me(@Identity() id: IdentityContext): Promise<MeResponse> {
-    const profile = await this.db.queryWithoutTenant<{ user_id: string; display_name: string; is_platform_admin: boolean }>(
+    const profile = await this.db.queryWithoutTenant<{ user_id: string; display_name: string; is_platform_admin: boolean; platform_level: PlatformLevel | null; platform_scopes: string[] }>(
       'SELECT * FROM app.identity_profile($1)',
       [id.subject],
     );
@@ -27,7 +27,13 @@ export class MeController {
     if (!p) throw new ForbiddenException({ code: 'NO_MEMBERSHIP', message: 'Seu acesso ainda não foi liberado. Fale com a administração.' });
     const { rows } = await this.db.queryWithoutTenant<MembershipRow>('SELECT * FROM app.resolve_identity($1)', [id.subject]);
     return {
-      user: { id: p.user_id, displayName: p.display_name, isPlatformAdmin: p.is_platform_admin },
+      user: {
+        id: p.user_id,
+        displayName: p.display_name,
+        isPlatformAdmin: p.is_platform_admin,
+        platformLevel: p.platform_level,
+        platformScopes: (p.platform_scopes ?? []).filter((s): s is PlatformScope => (PLATFORM_SCOPES as readonly string[]).includes(s)),
+      },
       authLevel: id.acr,
       memberships: rows.map((m) => ({ tenantId: m.tenant_id, tenantName: m.tenant_name, roles: m.roles, mfaRequired: requiresMfa(m.roles) })),
     };

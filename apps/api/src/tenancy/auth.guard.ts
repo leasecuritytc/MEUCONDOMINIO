@@ -1,11 +1,11 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { Permission } from '@s3c/contracts';
+import { canPlatform, type Permission, type PlatformLevel, type PlatformScope } from '@s3c/contracts';
 import type { Request } from 'express';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
 import { config } from '../config';
 import { DbService } from '../db/db.service';
-import { FRESH_MFA, NO_TENANT, PLATFORM_ADMIN, REQUIRED_PERMISSION } from './decorators';
+import { FRESH_MFA, NO_TENANT, PLATFORM_ADMIN, PLATFORM_SCOPE, REQUIRED_PERMISSION } from './decorators';
 import { acrFromClaim, decideAccess, isFreshAuth, type IdentityContext, type MembershipRow, type RequestContext } from './request-context';
 
 declare module 'express' {
@@ -69,14 +69,18 @@ export class AuthGuard implements CanActivate {
       authTime: typeof payload.auth_time === 'number' ? payload.auth_time : undefined,
     };
     if (this.reflector.getAllAndOverride<boolean>(PLATFORM_ADMIN, targets)) {
-      const { rows } = await this.db.queryWithoutTenant<{ user_id: string; is_platform_admin: boolean }>(
-        'SELECT user_id, is_platform_admin FROM app.identity_profile($1)',
+      const { rows } = await this.db.queryWithoutTenant<{ user_id: string; platform_level: PlatformLevel | null; platform_scopes: string[] }>(
+        'SELECT user_id, platform_level, platform_scopes FROM app.identity_profile($1)',
         [payload.sub],
       );
-      if (!rows[0]?.is_platform_admin) throw new ForbiddenException({ code: 'FORBIDDEN', message: MESSAGES.FORBIDDEN });
+      const scope = this.reflector.getAllAndOverride<PlatformScope | undefined>(PLATFORM_SCOPE, targets);
+      // Sem escopo declarado, só o superadmin passa (falha fechada para rotas novas).
+      if (!rows[0] || !canPlatform(rows[0].platform_level, rows[0].platform_scopes ?? [], scope)) {
+        throw new ForbiddenException({ code: 'FORBIDDEN', message: MESSAGES.FORBIDDEN });
+      }
       if (acr !== 'aal2') throw new ForbiddenException({ code: 'MFA_REQUIRED', message: MESSAGES.MFA_REQUIRED });
       if (this.reflector.getAllAndOverride<boolean>(FRESH_MFA, targets) && !isFreshAuth(base.authTime)) throw new ForbiddenException({ code: 'STEP_UP_REQUIRED', message: MESSAGES.STEP_UP_REQUIRED });
-      req.identity = { ...base, platformUserId: rows[0].user_id };
+      req.identity = { ...base, platformUserId: rows[0].user_id, platformLevel: rows[0].platform_level ?? undefined };
       return true;
     }
     if (this.reflector.getAllAndOverride<boolean>(NO_TENANT, targets)) {

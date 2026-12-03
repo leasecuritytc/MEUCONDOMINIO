@@ -84,6 +84,25 @@ export class KeycloakAdminService {
     return id;
   }
 
+  /**
+   * Conta criada pelo superadmin para um admin subordinado (ADR-0022): senha provisória, e no
+   * primeiro login o Keycloak obriga a trocar a senha e cadastrar o autenticador (MFA).
+   */
+  async createUserWithTemporaryPassword(input: { email: string; displayName: string; password: string }): Promise<string> {
+    const res = await this.call('POST', '/users', {
+      username: input.email,
+      email: input.email,
+      emailVerified: false,
+      enabled: true,
+      firstName: input.displayName,
+      credentials: [{ type: 'password', value: input.password, temporary: true }],
+      requiredActions: ['UPDATE_PASSWORD', 'CONFIGURE_TOTP'],
+    });
+    const id = res.headers.get('location')?.split('/').pop();
+    if (!id) throw new KeycloakError(500, 'location_ausente');
+    return id;
+  }
+
   async deleteUser(userId: string): Promise<void> {
     await this.call('DELETE', `/users/${encodeURIComponent(userId)}`);
   }
