@@ -1,0 +1,15 @@
+{
+  "name": "@s3c/worker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node --enable-source-maps dist/main.js"
+  },
+  "dependencies": {
+    "bullmq": "5.81.6",
+    "ioredis": "5.11.1"
+  },
+  "devDependencies": { "@types/node": "22.20.7", "typescript": "5.9.3" }
+}

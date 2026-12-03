@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --c-primary: 11 61 145;      /* #0B3D91 */
+  --c-primary-hover: 10 50 119;/* #0A3277 */
+  --c-accent: 0 179 164;       /* #00B3A4 */
+  --c-danger: 198 40 40;       /* #C62828 */
+  --c-warning: 178 106 0;      /* #B26A00 */
+  --c-success: 46 125 50;      /* #2E7D32 */
+  --c-surface: 255 255 255;
+  --c-surface-muted: 244 246 250;
+  --c-text: 15 23 42;
+  --c-text-muted: 71 85 105;
+}
+
+.dark {
+  --c-primary: 96 140 230;
+  --c-primary-hover: 120 160 240;
+  --c-surface: 15 23 42;
+  --c-surface-muted: 2 6 23;
+  --c-text: 241 245 249;
+  --c-text-muted: 148 163 184;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
