@@ -27,6 +27,8 @@ import { HttpAsaas } from '../finance/asaas.http';
 import { MockAsaas } from '../finance/asaas.mock';
 import { AsaasError, type AsaasPort } from '../finance/asaas.port';
 import { mapPgError } from '../registry/registry.service';
+import { CommissionsService } from './commissions.service';
+import { NfseService } from './nfse.service';
 import type { RequestContext } from '../tenancy/request-context';
 
 const invalid = (message: string) => new BadRequestException({ code: 'VALIDATION', message });
@@ -64,14 +66,14 @@ const toContract = (r: ContractRow): ContractView => ({
 
 interface InvRow {
   id: string; tenant_id: string; tenant_name: string | null; kind: 'monthly' | 'complement'; cycle: string; due_date: string; status: InvoiceView['status']; total_cents: string; lines: InvoiceLine[];
-  invoice_url: string | null; bank_slip_url: string | null; barcode_line: string | null; pix_payload: string | null; paid_at: Date | null; nfse_status: string; issue_error: string | null; cancel_reason: string | null;
+  invoice_url: string | null; bank_slip_url: string | null; barcode_line: string | null; pix_payload: string | null; paid_at: Date | null; nfse_status: string; nfse_number: string | null; nfse_pdf_url: string | null; nfse_error: string | null; issue_error: string | null; cancel_reason: string | null;
 }
 const INV_SELECT = `SELECT i.id, i.tenant_id, t.legal_name AS tenant_name, i.kind, i.cycle, i.due_date::text, i.status, i.total_cents::text, i.lines, i.invoice_url, i.bank_slip_url, i.barcode_line, i.pix_payload,
-  i.paid_at, i.nfse_status, i.issue_error, i.cancel_reason FROM app.platform_invoices i JOIN app.tenants t ON t.id = i.tenant_id`;
+  i.paid_at, i.nfse_status, i.nfse_number, i.nfse_pdf_url, i.nfse_error, i.issue_error, i.cancel_reason FROM app.platform_invoices i JOIN app.tenants t ON t.id = i.tenant_id`;
 const toInvoice = (r: InvRow, today = todayBR(), withTenant = false): InvoiceView => ({
   id: r.id, tenantId: r.tenant_id, ...(withTenant ? { tenantName: r.tenant_name ?? '' } : {}), kind: r.kind, cycle: r.cycle, dueDate: r.due_date,
   status: r.status === 'issued' && r.due_date < today ? 'overdue' : r.status, totalCents: Number(r.total_cents), lines: r.lines, invoiceUrl: r.invoice_url, bankSlipUrl: r.bank_slip_url,
-  barcodeLine: r.barcode_line, pixPayload: r.pix_payload, paidAt: r.paid_at?.toISOString() ?? null, nfseStatus: r.nfse_status, issueError: r.issue_error, cancelReason: r.cancel_reason,
+  barcodeLine: r.barcode_line, pixPayload: r.pix_payload, paidAt: r.paid_at?.toISOString() ?? null, nfseStatus: r.nfse_status, nfseNumber: r.nfse_number, nfsePdfUrl: r.nfse_pdf_url, nfseError: r.nfse_error, issueError: r.issue_error, cancelReason: r.cancel_reason,
 });
 
 @Injectable()
@@ -79,6 +81,8 @@ export class BillingService {
   constructor(
     private readonly db: DbService,
     private readonly audit: AuditService,
+    private readonly nfse: NfseService,
+    private readonly commissions: CommissionsService,
   ) {}
 
   private async plat<T>(fn: (tx: pg.PoolClient) => Promise<T>): Promise<T> {
@@ -308,7 +312,7 @@ export class BillingService {
 
   async myInvoices(ctx: RequestContext): Promise<InvoiceView[]> {
     try {
-      return await this.db.withTenant(ctx, async (tx) => (await tx.query<InvRow>(`${INV_SELECT} WHERE i.tenant_id=$1 ORDER BY i.cycle DESC, i.created_at DESC LIMIT 60`, [ctx.tenantId])).rows.map((r) => toInvoice(r)));
+      return await this.db.withTenant(ctx, async (tx) => (await tx.query<InvRow>(`${INV_SELECT} WHERE i.tenant_id=$1 ORDER BY i.cycle DESC, i.created_at DESC LIMIT 60`, [ctx.tenantId])).rows.map((r) => ({ ...toInvoice(r), nfseError: null })));
     } catch (err) {
       mapPgError(err);
     }
@@ -392,6 +396,7 @@ export class BillingService {
         await tx.query(`UPDATE app.platform_invoices SET status='issued', due_date=$2, asaas_payment_id=$3, invoice_url=$4, bank_slip_url=$5, barcode_line=$6, pix_payload=$7, issue_error=NULL, updated_at=now() WHERE id=$1 AND status='draft'`, [invoiceId, due, p.id, p.invoiceUrl, p.boletoUrl, p.barcodeLine, p.pixPayload]);
         await this.log(tx, a, inv.tenant_id, 'platform.billing.invoice.issue', 'platform_invoice', invoiceId, { after: { cycle: inv.cycle, dueDate: due } });
       });
+      await this.nfse.emitSilently(a, invoiceId); // só emite se a configuração pedir a nota na emissão
     } catch (e) {
       const msg = e instanceof AsaasError ? e.message : 'Falha ao emitir a fatura';
       await this.plat((tx) => tx.query(`UPDATE app.platform_invoices SET issue_error=$2, updated_at=now() WHERE id=$1 AND status='draft'`, [invoiceId, msg.slice(0, 300)]));
@@ -413,8 +418,10 @@ export class BillingService {
     await this.plat(async (tx) => {
       await tx.query(`UPDATE app.platform_invoices SET status=$2, cancel_reason=$3, updated_at=now() WHERE id=$1`, [invoiceId, paid ? 'credited' : 'cancelled', reason]);
       await this.log(tx, a, inv.tenant_id, paid ? 'platform.billing.invoice.credit' : 'platform.billing.invoice.cancel', 'platform_invoice', invoiceId, { before: { status: inv.status }, after: { reason } });
+      await this.commissions.reverse(tx, a, invoiceId, reason);
       await this.evaluate(tx, inv.tenant_id, a);
     });
+    await this.nfse.cancelFor(a, invoiceId, reason);
   }
 
   async invoices(filter: { tenantId?: string; status?: string }): Promise<InvoiceView[]> {
@@ -480,6 +487,8 @@ export class BillingService {
   async webhook(token: string | undefined, body: unknown): Promise<{ ok: true }> {
     const parsed = eventSchema.safeParse(body);
     const sys: Actor = { userId: null, ip: '', userAgent: 'asaas-webhook-plataforma', sessionId: null };
+    const paidNow: string[] = [];
+    const closedNow: string[] = [];
     await this.plat(async (tx) => {
       const conf = (await tx.query<{ webhook_token_hash: string }>(`SELECT webhook_token_hash FROM app.platform_asaas_config`)).rows[0];
       const a = Buffer.from(sha(token ?? ''), 'hex');
@@ -513,11 +522,20 @@ export class BillingService {
           );
           outcome = `${inv.status}->${next}`;
           await this.log(tx, sys, inv.tenant_id, 'platform.billing.invoice.webhook', 'platform_invoice', inv.id, { before: { status: inv.status }, after: { status: next, event: e.event } });
+          if (isPaid) {
+            await this.commissions.accrue(tx, inv.id);
+            paidNow.push(inv.id);
+          } else if (next === 'credited' || next === 'cancelled') {
+            await this.commissions.reverse(tx, sys, inv.id, 'Alterado no Asaas');
+            closedNow.push(inv.id);
+          }
           await this.evaluate(tx, inv.tenant_id, sys);
         } else outcome = 'no_change';
       }
       await tx.query(`UPDATE app.platform_asaas_events SET processed_at=now(), outcome=$2 WHERE event_id=$1`, [e.id, outcome]);
     });
+    for (const id of paidNow) await this.nfse.emitSilently(sys, id);
+    for (const id of closedNow) await this.nfse.cancelFor(sys, id, 'Fatura alterada no Asaas');
     return { ok: true };
   }
 }

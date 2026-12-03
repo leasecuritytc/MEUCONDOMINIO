@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic';
  * - identifier: e-mail ou CPF digitado na nossa tela (vira login_hint). Só por POST,
  *   para o CPF não aparecer em URL nem em log de acesso;
  * - aal=2: exige o segundo fator (step-up do MFA, E1.2);
+ * - fresh=1: reautentica agora (senha + segundo fator) para operação sensível, como repasse de dinheiro;
  * - returnTo: caminho interno para voltar depois do login.
  */
 async function start(req: NextRequest, q: { get(name: string): string | null }, status: 302 | 303) {
@@ -32,7 +33,8 @@ async function start(req: NextRequest, q: { get(name: string): string | null }, 
     nonce: txn.nonce,
     challenge: await pkceChallenge(txn.verifier),
     loginHint,
-    aal2: q.get('aal') === '2',
+    aal2: q.get('aal') === '2' || q.get('fresh') === '1',
+    fresh: q.get('fresh') === '1',
   });
   const res = NextResponse.redirect(url, status);
   res.cookies.set(OIDC_TXN_COOKIE, await seal(txn, 600), cookieOptions(600, '/api/auth'));

@@ -5,8 +5,8 @@ import type { Request } from 'express';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
 import { config } from '../config';
 import { DbService } from '../db/db.service';
-import { NO_TENANT, PLATFORM_ADMIN, REQUIRED_PERMISSION } from './decorators';
-import { acrFromClaim, decideAccess, type IdentityContext, type MembershipRow, type RequestContext } from './request-context';
+import { FRESH_MFA, NO_TENANT, PLATFORM_ADMIN, REQUIRED_PERMISSION } from './decorators';
+import { acrFromClaim, decideAccess, isFreshAuth, type IdentityContext, type MembershipRow, type RequestContext } from './request-context';
 
 declare module 'express' {
   interface Request {
@@ -20,6 +20,7 @@ const MESSAGES = {
   TENANT_REQUIRED: 'Selecione um condomínio',
   FORBIDDEN: 'Você não tem permissão para esta ação',
   MFA_REQUIRED: 'Confirme sua identidade com o código do aplicativo autenticador',
+  STEP_UP_REQUIRED: 'Para esta operação, confirme sua identidade de novo com a senha e o código do autenticador',
 } as const;
 
 /**
@@ -65,6 +66,7 @@ export class AuthGuard implements CanActivate {
       sessionId: typeof payload.sid === 'string' ? payload.sid : null,
       ip: req.ip ?? '',
       userAgent: req.headers['user-agent'] ?? '',
+      authTime: typeof payload.auth_time === 'number' ? payload.auth_time : undefined,
     };
     if (this.reflector.getAllAndOverride<boolean>(PLATFORM_ADMIN, targets)) {
       const { rows } = await this.db.queryWithoutTenant<{ user_id: string; is_platform_admin: boolean }>(
@@ -73,6 +75,7 @@ export class AuthGuard implements CanActivate {
       );
       if (!rows[0]?.is_platform_admin) throw new ForbiddenException({ code: 'FORBIDDEN', message: MESSAGES.FORBIDDEN });
       if (acr !== 'aal2') throw new ForbiddenException({ code: 'MFA_REQUIRED', message: MESSAGES.MFA_REQUIRED });
+      if (this.reflector.getAllAndOverride<boolean>(FRESH_MFA, targets) && !isFreshAuth(base.authTime)) throw new ForbiddenException({ code: 'STEP_UP_REQUIRED', message: MESSAGES.STEP_UP_REQUIRED });
       req.identity = { ...base, platformUserId: rows[0].user_id };
       return true;
     }

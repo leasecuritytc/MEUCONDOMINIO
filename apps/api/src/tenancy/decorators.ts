@@ -13,3 +13,7 @@ export const RequirePermission = (permission: Permission) => SetMetadata(REQUIRE
 
 /** Rota exclusiva do superadmin: sem condomínio, exige superadmin ativo e MFA (aal2). */
 export const PlatformAdmin = () => SetMetadata(PLATFORM_ADMIN, true);
+
+export const FRESH_MFA = 's3c:fresh-mfa';
+/** Operação que move dinheiro ou muda destino de pagamento: exige MFA confirmado nos últimos 5 minutos (step-up). Só em rotas @PlatformAdmin. */
+export const FreshMfa = () => SetMetadata(FRESH_MFA, true);

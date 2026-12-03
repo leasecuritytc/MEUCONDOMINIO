@@ -16,6 +16,9 @@ export async function bff<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: 
   });
   if (res.ok) return { ok: true, data: (res.status === 204 ? null : await res.json()) as T };
   const error = ((await res.json().catch(() => null)) as ApiError | null) ?? { code: 'VALIDATION', message: 'Não foi possível concluir. Tente de novo.' };
+  if (error.code === 'STEP_UP_REQUIRED') {
+    window.location.href = `/api/auth/login?fresh=1&returnTo=${encodeURIComponent(window.location.pathname)}`;
+  }
   if (error.code === 'MFA_REQUIRED') {
     window.location.href = `/api/auth/login?aal=2&returnTo=${encodeURIComponent(window.location.pathname)}`;
   }

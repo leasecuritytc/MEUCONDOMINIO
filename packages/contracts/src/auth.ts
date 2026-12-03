@@ -97,6 +97,7 @@ export const apiErrorCodes = [
   'INVALID_CREDENTIALS',
   'MFA_INVALID',
   'MFA_REQUIRED',
+  'STEP_UP_REQUIRED',
   'NO_MEMBERSHIP',
   'TENANT_REQUIRED',
   'LOCKED',
