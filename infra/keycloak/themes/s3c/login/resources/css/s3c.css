@@ -1,0 +1,9 @@
+/* Logo oficial da SECURITY3C acima do nome do produto (não esticar nem recolorir). */
+#kc-header-wrapper::before {
+  content: "";
+  display: block;
+  width: 136px;
+  height: 158px;
+  margin: 0 auto 20px;
+  background: url("../img/security3c-selo.png") center / contain no-repeat;
+}

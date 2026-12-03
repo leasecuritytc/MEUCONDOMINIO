@@ -65,6 +65,7 @@ services:
       - kcdata:/opt/keycloak/data
       - ../keycloak/s3c-realm.json:/opt/keycloak/data/import/s3c-realm.json:ro
       - ../keycloak/s3c-users-0.json:/opt/keycloak/data/import/s3c-users-0.json:ro
+      - ../keycloak/themes/s3c:/opt/keycloak/themes/s3c:ro
     healthcheck:
       # A imagem não tem curl: testa a porta de saúde (9000) com bash.
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]

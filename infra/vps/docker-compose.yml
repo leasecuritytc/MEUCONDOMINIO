@@ -69,6 +69,7 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASS}
     volumes:
       - ./gerado/keycloak:/opt/keycloak/data/import:ro
+      - ../keycloak/themes/s3c:/opt/keycloak/themes/s3c:ro
     depends_on:
       postgres: { condition: service_healthy }
     healthcheck:

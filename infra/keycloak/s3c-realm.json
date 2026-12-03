@@ -2,6 +2,7 @@
   "realm": "s3c",
   "enabled": true,
   "displayName": "MEUCONDOMINIO",
+  "loginTheme": "s3c",
   "internationalizationEnabled": true,
   "supportedLocales": [
     "pt-BR"

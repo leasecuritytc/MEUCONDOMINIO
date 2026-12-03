@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { LoginForm } from '@/components/auth/login-form';
 import { LOGIN_ERRORS } from '@/lib/labels';
 import { safeReturnTo } from '@/lib/session';
+import { BrandHeader } from '@/components/brand/brand-header';
 
 export const metadata: Metadata = { title: 'Entrar — MEUCONDOMINIO' };
 
@@ -11,7 +12,7 @@ export default function LoginPage({ searchParams }: { searchParams: { erro?: str
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <section aria-labelledby="login-title" className="w-full max-w-sm rounded-xl bg-surface p-6 shadow-sm sm:p-8">
-        <p className="mb-6 text-sm font-semibold tracking-wide text-primary">MEUCONDOMINIO</p>
+        <BrandHeader />
         <h1 id="login-title" className="mb-6 text-2xl font-semibold">
           Entrar
         </h1>
