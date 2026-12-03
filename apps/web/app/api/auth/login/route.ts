@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { env } from '@/lib/env';
 import { loginStartSchema, toLoginHint } from '@s3c/contracts';
 import { authorizationUrl, pkceChallenge, randomToken } from '@/lib/oidc';
 import { OIDC_TXN_COOKIE, cookieOptions, safeReturnTo, seal, type OidcTransaction } from '@/lib/session';
@@ -18,7 +19,7 @@ async function start(req: NextRequest, q: { get(name: string): string | null }, 
   let loginHint: string | undefined;
   if (identifier) {
     const parsed = loginStartSchema.safeParse({ identifier });
-    if (!parsed.success) return NextResponse.redirect(new URL('/login?erro=identificador', req.url), 303);
+    if (!parsed.success) return NextResponse.redirect(new URL('/login?erro=identificador', env.appUrl()), 303);
     loginHint = toLoginHint(parsed.data.identifier);
   }
 

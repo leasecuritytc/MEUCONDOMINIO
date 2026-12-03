@@ -11,17 +11,17 @@ export const dynamic = 'force-dynamic';
  */
 async function select(req: NextRequest, rawTenantId: unknown) {
   const parsed = tenantSelectSchema.safeParse({ tenantId: rawTenantId });
-  if (!parsed.success) return NextResponse.redirect(new URL('/selecionar-condominio', req.url), 303);
+  if (!parsed.success) return NextResponse.redirect(new URL('/selecionar-condominio', env.appUrl()), 303);
   const session = await unseal<Session>(req.cookies.get(SESSION_COOKIE)?.value);
-  if (!session) return NextResponse.redirect(new URL('/login', req.url), 303);
+  if (!session) return NextResponse.redirect(new URL('/login', env.appUrl()), 303);
 
   const me = await fetch(`${env.apiUrl()}/me`, { headers: { authorization: `Bearer ${session.accessToken}` }, cache: 'no-store' });
-  if (!me.ok) return NextResponse.redirect(new URL('/selecionar-condominio', req.url), 303);
+  if (!me.ok) return NextResponse.redirect(new URL('/selecionar-condominio', env.appUrl()), 303);
   const body = (await me.json()) as MeResponse;
   if (!body.memberships.some((m) => m.tenantId === parsed.data.tenantId)) {
-    return NextResponse.redirect(new URL('/selecionar-condominio', req.url), 303);
+    return NextResponse.redirect(new URL('/selecionar-condominio', env.appUrl()), 303);
   }
-  const res = NextResponse.redirect(new URL('/inicio', req.url), 303);
+  const res = NextResponse.redirect(new URL('/inicio', env.appUrl()), 303);
   res.cookies.set(TENANT_COOKIE, parsed.data.tenantId, cookieOptions(SESSION_MAX_AGE));
   return res;
 }

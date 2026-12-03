@@ -1,0 +1,84 @@
+# MEU CONDOMINIO no VPS (demonstração para vendas)
+
+Coloca a plataforma no ar em **https://meucondominio.security3c.com.br**, no mesmo VPS que já atende outros sites, sem mexer neles.
+
+- **Modo:** demonstração. Sobe com o Residencial Jardim das Flores preenchido; Asaas, NFS-e e canais de aviso ficam **simulados**. Na entrada do 1º cliente, passa para produção.
+- **Segredos:** todos gerados no próprio servidor (`infra/vps/.env`, só leitura do root). Nenhuma senha de desenvolvimento é usada.
+- **Login:** só na plataforma (Keycloak em `/auth`). O console de administração do Keycloak **não** fica exposto na internet.
+- **Seu acesso:** o superadmin vira o seu e-mail, com senha temporária, troca obrigatória no 1º acesso e aplicativo autenticador.
+
+## O que precisa no VPS
+
+Linux com Docker e Docker Compose v2, 4 GB de RAM livres e 15 GB de disco. Sem Docker: `curl -fsSL https://get.docker.com | sh`.
+
+## Passo a passo
+
+1. **DNS:** no painel do domínio security3c.com.br, crie um registro **A** com nome `meucondominio` apontando para o IP do VPS.
+2. **Instalar** (no VPS):
+
+   ```bash
+   git clone https://github.com/leasecuritytc/meucondominio.git /opt/meucondominio
+   cd /opt/meucondominio
+   sudo bash infra/vps/instalar.sh
+   ```
+
+   O script pergunta o domínio e o seu e-mail, gera os segredos, constrói o sistema (5 a 10 minutos na 1ª vez) e mostra onde estão as senhas.
+3. **Ligar ao servidor web** (só se o script disser "Modo: proxy"; veja abaixo).
+4. **Senhas:** `sudo cat /opt/meucondominio/infra/vps/gerado/credenciais.txt`. Guarde num gerenciador de senhas e apague o arquivo.
+5. **Backup diário:** `echo "0 3 * * * root bash /opt/meucondominio/infra/vps/backup.sh" | sudo tee /etc/cron.d/meucondominio-backup`
+
+## Ligar ao servidor web
+
+Se as portas 80/443 já estão em uso pelos seus sites, a plataforma escuta só em `127.0.0.1:3100` e o servidor web atual encaminha o domínio para lá, com HTTPS.
+
+**Nginx** (crie `/etc/nginx/sites-available/meucondominio` e ative):
+
+```nginx
+server {
+    listen 80;
+    server_name meucondominio.security3c.com.br;
+
+    client_max_body_size 20m;          # importação de planilhas
+    proxy_buffer_size 128k;            # cabeçalhos grandes do login
+    proxy_buffers 4 256k;
+
+    location / {
+        proxy_pass http://127.0.0.1:3100;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+    }
+}
+```
+
+```bash
+sudo ln -s /etc/nginx/sites-available/meucondominio /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d meucondominio.security3c.com.br   # emite o HTTPS e ajusta o bloco sozinho
+```
+
+**Caddy** (acrescente ao Caddyfile do servidor e recarregue):
+
+```
+meucondominio.security3c.com.br {
+	reverse_proxy 127.0.0.1:3100
+}
+```
+
+Se as portas 80/443 estão livres, o script usa o modo **direto** e emite o certificado sozinho.
+
+## Dia a dia
+
+```bash
+cd /opt/meucondominio
+C="docker compose --env-file infra/vps/.env -f infra/vps/docker-compose.yml"
+$C ps                       # situação
+$C logs -f api web          # registros
+git pull && sudo bash infra/vps/instalar.sh   # atualizar para a versão mais nova (mantém dados e senhas)
+```
+
+## Ainda fora deste pacote
+
+- **E-mail (SMTP):** sem ele, "esqueci a senha" e convites por e-mail não saem.
+- **Produção real:** chave do Asaas de cada condomínio, CNPJ real da SECURITY3C, provedores de WhatsApp/SMS/e-mail e NFS-e.

@@ -9,3 +9,6 @@
 .env.*
 !.env.example
 apps/web/.env.local
+**/.env
+infra/vps/gerado
+infra/vps/backups
