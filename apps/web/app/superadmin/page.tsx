@@ -29,7 +29,10 @@ export default async function SuperadminPage() {
   return (
     <main className="mx-auto min-h-dvh w-full max-w-4xl px-4 py-8">
       <PageHeader title="Contratantes" subtitle="Console do superadmin" back="/selecionar-condominio?trocar=1" />
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex flex-wrap justify-end gap-2">
+        <Link href="/superadmin/billing" className="inline-flex min-h-[44px] items-center rounded-lg border border-ink-muted/30 px-4 text-sm font-medium hover:border-primary">
+          Receita e faturas
+        </Link>
         <Link href="/superadmin/novo" className={buttonPrimary}>
           Novo contratante
         </Link>
