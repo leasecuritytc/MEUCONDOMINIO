@@ -5,7 +5,7 @@ import { NoticeView } from '@/components/notices/notice-view';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Aviso — S3C Condo' };
+export const metadata: Metadata = { title: 'Aviso — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 /** Aviso aberto (M03, T3.2): abrir marca como lido; "Li e estou ciente" registra a ciência. */

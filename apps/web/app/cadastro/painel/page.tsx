@@ -5,7 +5,7 @@ import { RegistryDashboardView } from '@/components/household/dashboard';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Painel de cadastro — S3C Condo' };
+export const metadata: Metadata = { title: 'Painel de cadastro — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 export default async function DashboardPage() {

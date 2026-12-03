@@ -31,7 +31,7 @@ export function FieldShell({ ownerKey, tenantName, children }: { ownerKey: strin
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col">
       <header className="sticky top-0 z-10 border-b border-ink-muted/15 bg-surface px-4 py-3">
         <p className="text-xs text-ink-muted">{tenantName}</p>
-        <h1 className="text-lg font-semibold">S3C Campo</h1>
+        <h1 className="text-lg font-semibold">MEUCONDOMINIO Campo</h1>
         {(!online || count > 0) && (
           <p role="status" className="mt-2 rounded-lg bg-warning/15 px-3 py-2 text-sm">
             <span aria-hidden="true">{online ? '⟳ ' : '⚠ '}</span>

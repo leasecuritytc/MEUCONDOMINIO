@@ -5,7 +5,7 @@ import { ImportWizard } from '@/components/registry/import-wizard';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Importar planilha — S3C Condo' };
+export const metadata: Metadata = { title: 'Importar planilha — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 /** Importação do cadastro por planilha (E2.4): modelo, prévia com erros por linha e dois modos. */

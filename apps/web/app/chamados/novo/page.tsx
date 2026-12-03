@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { TicketForm } from '@/components/tickets/ticket-form';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Abrir chamado — S3C Condo' };
+export const metadata: Metadata = { title: 'Abrir chamado — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 export default async function NewTicketPage() {

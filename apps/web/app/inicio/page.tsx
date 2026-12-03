@@ -6,7 +6,7 @@ import { LogoutButton } from '@/components/shell/logout-button';
 import { apiGet } from '@/lib/api';
 import { rolesLabel } from '@/lib/labels';
 
-export const metadata: Metadata = { title: 'Início — S3C Condo' };
+export const metadata: Metadata = { title: 'Início — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 const MODULES: Array<{ title: string; description: string; permission: Permission; href?: string }> = [
@@ -40,7 +40,7 @@ export default async function HomePage() {
     <main className="mx-auto min-h-dvh w-full max-w-3xl px-4 py-8">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold tracking-wide text-primary">S3C Condo</p>
+          <p className="text-sm font-semibold tracking-wide text-primary">MEUCONDOMINIO</p>
           <h1 className="text-2xl font-semibold">{tenant?.legalName ?? 'Condomínio'}</h1>
           <p className="text-sm text-ink-muted">{rolesLabel(roles)}</p>
         </div>

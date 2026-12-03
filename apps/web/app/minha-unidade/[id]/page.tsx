@@ -5,7 +5,7 @@ import { MyUnit } from '@/components/household/my-unit';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Minha unidade — S3C Condo' };
+export const metadata: Metadata = { title: 'Minha unidade — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 export default async function MyUnitPage({ params }: { params: { id: string } }) {

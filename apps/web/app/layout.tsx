@@ -11,7 +11,7 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'S3C Condo',
+  title: 'MEUCONDOMINIO',
   description: 'Gestão condominial com segurança integrada — SECURITY3C',
 };
 

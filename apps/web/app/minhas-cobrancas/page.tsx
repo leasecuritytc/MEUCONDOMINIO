@@ -6,7 +6,7 @@ import { ChargeBadge, brl, day } from '@/components/finance/common';
 import { CopyButton } from '@/components/finance/copy-button';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Minhas cobranças — S3C Condo' };
+export const metadata: Metadata = { title: 'Minhas cobranças — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 /** O morador vê só as cobranças em que ele é o pagador: 2ª via do boleto, linha digitável e Pix. */

@@ -178,7 +178,7 @@ export function renderAnpdReport(i: IncidentView, c: { legalName: string; cnpj: 
     `Rascunho para o encarregado. Envie pelo formulário oficial da ANPD e registre o protocolo na plataforma.`,
     `\n## 1. Controlador`,
     `${c.legalName} — CNPJ ${cnpj}`,
-    `Operador: SECURITY3C (plataforma S3C Condo)`,
+    `Operador: SECURITY3C (plataforma MEUCONDOMINIO)`,
     `\n## 2. Encarregado pelo tratamento`,
     `${i.dpoName ?? 'não informado'} — ${i.dpoContact ?? 'não informado'}`,
     `\n## 3. O incidente`,

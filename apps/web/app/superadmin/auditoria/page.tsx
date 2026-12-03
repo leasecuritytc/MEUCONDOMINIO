@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { VerifyButton } from '@/components/lgpd/forms';
 import { platformGet } from '@/lib/platform-guard';
 
-export const metadata: Metadata = { title: 'Auditoria — S3C Condo' };
+export const metadata: Metadata = { title: 'Auditoria — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 interface Row { id: string; chain: string; seq: number; occurredAt: string; tenantId: string | null; action: string; resourceType: string | null; resourceId: string | null; outcome: string; actorUserId: string | null; actorRoles: string[]; ip: string | null }

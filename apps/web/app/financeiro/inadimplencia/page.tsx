@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { Stat, brl, day } from '@/components/finance/common';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Inadimplência — S3C Condo' };
+export const metadata: Metadata = { title: 'Inadimplência — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 export default async function DelinquencyPage() {

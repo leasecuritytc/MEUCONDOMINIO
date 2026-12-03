@@ -5,7 +5,7 @@ import { ProfileForm } from '@/components/household/profile-form';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Perfil do condomínio — S3C Condo' };
+export const metadata: Metadata = { title: 'Perfil do condomínio — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 export default async function ProfilePage() {

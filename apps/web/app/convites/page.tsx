@@ -5,7 +5,7 @@ import { InvitationsManager } from '@/components/admin/invitations-manager';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Convites — S3C Condo' };
+export const metadata: Metadata = { title: 'Convites — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 export default async function InvitationsPage() {

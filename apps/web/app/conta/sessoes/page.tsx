@@ -5,7 +5,7 @@ import { SessionsList } from '@/components/account/sessions-list';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Sessões — S3C Condo' };
+export const metadata: Metadata = { title: 'Sessões — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 /** Sessões e dispositivos (E1.6). */

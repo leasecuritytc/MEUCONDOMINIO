@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { LgpdResolveForm } from '@/components/lgpd/forms';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Pedidos dos titulares — S3C Condo' };
+export const metadata: Metadata = { title: 'Pedidos dos titulares — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
 
 const day = (d: string) => d.slice(0, 10).split('-').reverse().join('/');
