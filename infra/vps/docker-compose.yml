@@ -1,0 +1,144 @@
+# MEU CONDOMINIO no VPS (modo demonstração para vendas), com HTTPS.
+# Não rode à mão: use infra/vps/instalar.sh, que gera o .env com segredos novos e a configuração do Keycloak.
+# Guia: infra/vps/README.md
+name: s3c-vps
+
+x-app-env: &app-env
+  NODE_ENV: staging # demonstração: Asaas, NFS-e e canais de aviso simulados. Produção real fica para o 1º cliente.
+  TZ: America/Sao_Paulo
+  DATABASE_URL: postgres://s3c_app:${PG_APP_PASS}@postgres:5432/s3c
+  DATABASE_ADMIN_URL: postgres://s3c_admin:${PG_ADMIN_PASS}@postgres:5432/s3c
+  DATABASE_PLATFORM_URL: postgres://s3c_platform:${PG_PLATFORM_PASS}@postgres:5432/s3c
+  REDIS_URL: redis://redis:6379
+  OIDC_ISSUER: https://${DOMINIO}/auth/realms/s3c
+  OIDC_INTERNAL_URL: http://keycloak:8080/auth/realms/s3c
+  OIDC_AUDIENCE: s3c-api
+  KEYCLOAK_ADMIN_CLIENT_ID: s3c-api-admin
+  KEYCLOAK_ADMIN_CLIENT_SECRET: ${KC_API_ADMIN_SECRET}
+  APP_URL: https://${DOMINIO}
+  API_URL: http://api:3001
+  API_PORT: "3001"
+  WEB_ORIGIN: https://${DOMINIO}
+  SESSION_SECRET: ${SESSION_SECRET}
+  CPF_HMAC_KEY: ${CPF_HMAC_KEY}
+  PII_ENC_KEY: ${PII_ENC_KEY}
+  ASAAS_MOCK: "1"
+  ADMIN_EMAIL: ${ADMIN_EMAIL}
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_SUPER_PASS}
+      POSTGRES_DB: s3c
+      PG_ADMIN_PASS: ${PG_ADMIN_PASS}
+      PG_APP_PASS: ${PG_APP_PASS}
+      PG_PLATFORM_PASS: ${PG_PLATFORM_PASS}
+      PG_KEYCLOAK_PASS: ${PG_KEYCLOAK_PASS}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../../packages/db/roles.sql:/s3c/roles.sql:ro
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/01-s3c.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d s3c"]
+      interval: 3s
+      retries: 30
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+
+  keycloak:
+    image: keycloak/keycloak:26.0.7
+    restart: unless-stopped
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${PG_KEYCLOAK_PASS}
+      KC_HOSTNAME: https://${DOMINIO}/auth
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASS}
+    volumes:
+      - ./gerado/keycloak:/opt/keycloak/data/import:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /auth/health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      retries: 60
+
+  # Preparação: migrações + condomínio de demonstração + seu superadmin. Roda e termina; é idempotente.
+  setup:
+    build: { context: ../.., dockerfile: infra/staging/Dockerfile }
+    image: s3c-vps-app
+    environment: *app-env
+    command: ["sh", "-c", "node packages/db/scripts/migrate.mjs && node packages/db/scripts/seed.mjs && node apps/api/dist/demo/seed-demo.js && node infra/vps/superadmin.mjs"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    image: s3c-vps-app
+    restart: unless-stopped
+    environment: *app-env
+    working_dir: /app/apps/api
+    command: ["node", "--enable-source-maps", "dist/main.js"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+      keycloak: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      retries: 30
+
+  web:
+    image: s3c-vps-app
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      NODE_ENV: production # o Next exige
+    working_dir: /app/apps/web
+    command: ["node_modules/.bin/next", "start", "-p", "3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  worker:
+    image: s3c-vps-app
+    restart: unless-stopped
+    environment: *app-env
+    working_dir: /app/apps/worker
+    command: ["node", "--enable-source-maps", "dist/main.js"]
+    depends_on:
+      redis: { condition: service_started }
+
+  # Porta de entrada única: /auth vai para o Keycloak (sem console de administração), o resto para o web.
+  # Modo "proxy": escuta só em 127.0.0.1:${PORTA_LOCAL} e o Nginx/Caddy que já existe no VPS cuida do HTTPS.
+  # Modo "direto": ocupa as portas 80/443 e emite o certificado sozinho (só se nada mais usa essas portas).
+  entrada:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+      ACME_EMAIL: ${ADMIN_EMAIL}
+    ports:
+      - "${BIND_HTTP}:80"
+      - "${BIND_HTTPS}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on:
+      web: { condition: service_started }
+      keycloak: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  caddydata:

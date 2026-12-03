@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { env } from '@/lib/env';
 import { refresh } from '@/lib/oidc';
 import { SESSION_COOKIE, SESSION_MAX_AGE, TENANT_COOKIE, cookieOptions, seal, unseal, type Session } from '@/lib/session';
 
@@ -7,7 +8,7 @@ import { SESSION_COOKIE, SESSION_MAX_AGE, TENANT_COOKIE, cookieOptions, seal, un
  * A autorização de verdade é feita pela API em toda requisição.
  */
 export async function middleware(req: NextRequest) {
-  const loginUrl = new URL('/login', req.url);
+  const loginUrl = new URL('/login', env.appUrl());
   loginUrl.searchParams.set('returnTo', req.nextUrl.pathname);
 
   const session = await unseal<Session>(req.cookies.get(SESSION_COOKIE)?.value);
