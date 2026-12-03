@@ -36,4 +36,4 @@ export async function middleware(req: NextRequest) {
   }
 }
 
-export const config = { matcher: ['/inicio/:path*', '/selecionar-condominio/:path*', '/convites/:path*', '/superadmin/:path*', '/conta/:path*', '/cadastro/:path*', '/colaboradores/:path*', '/minha-unidade/:path*', '/avisos/:path*', '/gestao/:path*', '/chamados/:path*'] };
+export const config = { matcher: ['/inicio/:path*', '/selecionar-condominio/:path*', '/convites/:path*', '/superadmin/:path*', '/conta/:path*', '/cadastro/:path*', '/colaboradores/:path*', '/minha-unidade/:path*', '/avisos/:path*', '/gestao/:path*', '/chamados/:path*', '/financeiro/:path*', '/minhas-cobrancas/:path*'] };
