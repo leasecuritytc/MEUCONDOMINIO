@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import {
@@ -73,6 +74,14 @@ function ReporterOrManagement({ role, view }: { role: 'reporter' | 'management';
           {m && ` · `}
           {m && <PriorityText priority={view.priority} />}
         </p>
+        {m && view.type !== 'complaint_neighbor' && view.status !== 'resolved' && view.status !== 'closed' && view.status !== 'dismissed' && (
+          <Link
+            href={`/manutencao/ordens/nova?chamado=${view.id}&titulo=${encodeURIComponent(view.title)}`}
+            className="mt-3 inline-flex min-h-[44px] items-center rounded-lg border border-ink-muted/30 px-4 text-sm font-medium hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            Abrir ordem de serviço
+          </Link>
+        )}
       </header>
 
       <Section title="O que foi relatado">

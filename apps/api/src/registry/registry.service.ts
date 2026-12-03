@@ -33,6 +33,11 @@ const UNIQUE_MESSAGES: Record<string, string> = {
   occupancies_one_payer: 'A unidade já tem um responsável financeiro',
   occupancies_active_uq: 'Esta pessoa já tem este vínculo ativo com a unidade',
   vehicles_plate_uq: 'Esta placa já está cadastrada no condomínio',
+  suppliers_cnpj_uq: 'Já existe um fornecedor ativo com este CNPJ',
+  suppliers_cpf_uq: 'Já existe um fornecedor ativo com este CPF',
+  work_order_quotes_work_order_id_supplier_id_key: 'Este fornecedor já deu cotação para esta OS',
+  work_order_quotes_selected_uq: 'Já existe uma cotação escolhida',
+  work_orders_plan_due_uq: 'Já existe OS para este vencimento do plano',
   service_companies_cnpj_uq: 'Já existe uma empresa ativa com este CNPJ',
   staff_active_uq: 'Esta pessoa já tem um vínculo ativo deste tipo',
 };

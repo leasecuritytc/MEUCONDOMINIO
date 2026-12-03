@@ -17,3 +17,4 @@ export * from './household.js';
 export * from './notices.js';
 export * from './tickets.js';
 export * from './finance.js';
+export * from './maintenance.js';
