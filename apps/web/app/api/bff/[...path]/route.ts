@@ -1,0 +1,41 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { env } from '@/lib/env';
+import { SESSION_COOKIE, TENANT_COOKIE, unseal, type Session } from '@/lib/session';
+
+export const dynamic = 'force-dynamic';
+
+/**
+ * Proxy do navegador para a API. Só caminhos da lista; acrescenta o token da sessão e o
+ * condomínio ativo. Rotas "public/..." vão sem token (aceite de convite).
+ * Escritas exigem a mesma origem (proteção extra contra CSRF, além do SameSite=Lax).
+ */
+const ALLOWED = [/^invitations(\/[0-9a-f-]{36}\/revoke|\/accept-existing)?$/, /^public\/invitations\/(preview|accept)$/, /^platform\/tenants$/, /^me\/sessions(\/[\w-]+|\/end-others)?$/];
+
+async function handle(req: NextRequest, { params }: { params: { path: string[] } }) {
+  const path = params.path.join('/');
+  if (!ALLOWED.some((re) => re.test(path))) return NextResponse.json({ code: 'NOT_FOUND', message: 'Não encontrado' }, { status: 404 });
+  if (req.method !== 'GET' && req.headers.get('origin') !== env.appUrl()) return new NextResponse(null, { status: 403 });
+
+  const headers: Record<string, string> = { 'user-agent': req.headers.get('user-agent') ?? '' };
+  const fwd = req.headers.get('x-forwarded-for');
+  if (fwd) headers['x-forwarded-for'] = fwd;
+  if (!path.startsWith('public/')) {
+    const session = await unseal<Session>(req.cookies.get(SESSION_COOKIE)?.value);
+    if (!session) return NextResponse.json({ code: 'INVALID_CREDENTIALS', message: 'Sessão expirada' }, { status: 401 });
+    headers.authorization = `Bearer ${session.accessToken}`;
+    const tenant = req.cookies.get(TENANT_COOKIE)?.value;
+    if (tenant) headers['x-tenant-id'] = tenant;
+  }
+  let body: string | undefined;
+  if (req.method === 'POST') {
+    body = await req.text();
+    headers['content-type'] = 'application/json';
+  }
+  const res = await fetch(`${env.apiUrl()}/${path}${req.nextUrl.search}`, { method: req.method, headers, body, cache: 'no-store' });
+  return new NextResponse(res.status === 204 ? null : await res.text(), {
+    status: res.status,
+    headers: { 'content-type': res.headers.get('content-type') ?? 'application/json' },
+  });
+}
+
+export { handle as GET, handle as POST, handle as DELETE };

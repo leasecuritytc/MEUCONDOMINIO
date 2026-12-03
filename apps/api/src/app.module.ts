@@ -2,11 +2,16 @@ import { Module } from '@nestjs/common';
 import { AuditService } from './audit/audit.service';
 import { DbService } from './db/db.service';
 import { HealthController } from './health/health.controller';
+import { KeycloakAdminService } from './identity/keycloak-admin.service';
+import { SessionsController } from './identity/sessions.controller';
+import { InvitationsController, PublicInvitationsController } from './invitations/invitations.controller';
+import { InvitationsService } from './invitations/invitations.service';
+import { PlatformController } from './platform/platform.controller';
 import { AuthGuard } from './tenancy/auth.guard';
 import { MeController } from './tenancy/me.controller';
 
 @Module({
-  controllers: [HealthController, MeController],
-  providers: [DbService, AuditService, AuthGuard],
+  controllers: [HealthController, MeController, SessionsController, InvitationsController, PublicInvitationsController, PlatformController],
+  providers: [DbService, AuditService, AuthGuard, KeycloakAdminService, InvitationsService],
 })
 export class AppModule {}
