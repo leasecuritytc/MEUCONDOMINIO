@@ -3,3 +3,4 @@ export * from './validators.js';
 export * from './money.js';
 export * from './domain.js';
 export * from './auth.js';
+export * from './rbac.js';

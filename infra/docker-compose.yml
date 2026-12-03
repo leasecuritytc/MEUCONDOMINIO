@@ -30,6 +30,8 @@ services:
     ports: ["8080:8080"]
     volumes:
       - ./keycloak/s3c-realm.json:/opt/keycloak/data/import/s3c-realm.json:ro
+      # Usuários de desenvolvimento (casam com packages/db/seeds/dev.sql). Nunca em produção.
+      - ./keycloak/s3c-users-0.json:/opt/keycloak/data/import/s3c-users-0.json:ro
 
   minio:
     image: minio/minio:RELEASE.2024-12-18T13-15-44Z

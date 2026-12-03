@@ -22,14 +22,25 @@ Pré-requisitos: Node 22, pnpm 10, Docker.
 
 ```bash
 cp .env.example .env
+ln -s ../../.env apps/web/.env.local   # o Next lê o .env da própria pasta
 pnpm install
 pnpm infra:up          # sobe Postgres, Redis, Keycloak, MinIO e Mailpit
 pnpm db:migrate        # aplica as migrações (usa DATABASE_ADMIN_URL)
+pnpm db:seed           # condomínios e usuários de desenvolvimento
 pnpm test              # testes (inclui isolamento entre condomínios, se o banco estiver no ar)
 pnpm dev               # API em :3001, web em :3000
 ```
 
 - Keycloak: http://localhost:8080 (admin / admin_dev), realm `s3c`
+- Usuários de desenvolvimento (entre em http://localhost:3000):
+
+| Login | Senha | Perfil |
+|---|---|---|
+| `superadmin@s3c.local` | `Superadmin-dev-123` | Superadmin: vê todos os condomínios e a auditoria; MFA obrigatório |
+| `529.982.247-25` (ou `sindica@s3c.local`) | `Sindica-dev-123` | Síndica de 2 condomínios (testa o seletor); MFA obrigatório |
+| `morador@s3c.local` | `Morador-dev-123` | Proprietário em 1 condomínio; entra só com senha |
+
+No primeiro acesso de quem exige MFA, o Keycloak pede para configurar o aplicativo autenticador (Google Authenticator, Microsoft Authenticator ou FreeOTP).
 - E-mails de teste: http://localhost:8025
 
 As senhas acima são apenas de desenvolvimento local. Em produção, todos os segredos vêm do gerenciador de segredos.

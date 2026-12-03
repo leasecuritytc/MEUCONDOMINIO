@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { EMAIL_RE, isValidCPF, isValidCNPJ } from './validators.js';
-import { ROLES } from './domain.js';
+import { ROLES, type Role } from './domain.js';
+import type { Permission } from './rbac.js';
 
 /** Schemas Zod do M01 (login, MFA, convite, onboarding). Usados no front e no back. */
 
@@ -21,6 +22,16 @@ export const loginRequestSchema = z.object({
   captchaToken: z.string().optional(),
 });
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
+
+/** Primeira etapa do login (E1.1): só o identificador; a senha é digitada na página do Keycloak. */
+export const loginStartSchema = z.object({ identifier: identifierSchema });
+export type LoginStart = z.infer<typeof loginStartSchema>;
+
+/** login_hint enviado ao Keycloak: e-mail em minúsculas ou CPF só com dígitos (username). */
+export function toLoginHint(identifier: string): string {
+  const v = identifier.trim();
+  return EMAIL_RE.test(v) ? v.toLowerCase() : v.replace(/\D/g, '');
+}
 
 export const otpSchema = z.string().regex(/^\d{6}$/, 'O código tem 6 dígitos');
 
@@ -92,6 +103,9 @@ export const roleSchema = z.enum(ROLES);
 export const apiErrorCodes = [
   'INVALID_CREDENTIALS',
   'MFA_INVALID',
+  'MFA_REQUIRED',
+  'NO_MEMBERSHIP',
+  'TENANT_REQUIRED',
   'LOCKED',
   'INVITE_EXPIRED',
   'INVITE_CONSUMED',
@@ -106,3 +120,20 @@ export interface ApiError {
   message: string;
   fields?: Record<string, string>;
 }
+
+/** Resposta de GET /me (não exige condomínio selecionado). */
+export interface MeResponse {
+  user: { id: string; displayName: string; isPlatformAdmin: boolean };
+  authLevel: 'aal1' | 'aal2';
+  memberships: Array<{ tenantId: string; tenantName: string; roles: Role[]; mfaRequired: boolean }>;
+}
+
+/** Resposta de GET /me/tenant (condomínio ativo). */
+export interface CurrentTenantResponse {
+  tenant: { id: string; legalName: string; segment: string; subtype: string; status: string } | null;
+  roles: Role[];
+  permissions: Permission[];
+  units: string[];
+}
+
+export const tenantSelectSchema = z.object({ tenantId: z.uuid('Condomínio inválido') });

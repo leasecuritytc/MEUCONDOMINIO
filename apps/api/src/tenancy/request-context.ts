@@ -1,4 +1,4 @@
-import type { Role } from '@s3c/contracts';
+import { can, requiresMfa, type AuthLevel, type Permission, type Role } from '@s3c/contracts';
 
 export interface MembershipRow {
   user_id: string;
@@ -6,6 +6,7 @@ export interface MembershipRow {
   tenant_name: string;
   roles: Role[];
   unit_ids: string[];
+  is_platform_admin: boolean;
 }
 
 export interface RequestContext {
@@ -13,10 +14,17 @@ export interface RequestContext {
   tenantId: string;
   roles: Role[];
   unitIds: string[];
-  acr: 'aal1' | 'aal2';
+  isPlatformAdmin: boolean;
+  acr: AuthLevel;
   sessionId: string | null;
   ip: string;
   userAgent: string;
+}
+
+/** Identidade autenticada sem condomínio selecionado (rotas @NoTenant, ex.: GET /me). */
+export interface IdentityContext {
+  subject: string;
+  acr: AuthLevel;
 }
 
 export type TenantSelection =
@@ -36,4 +44,32 @@ export function selectTenant(memberships: readonly MembershipRow[], requestedTen
   }
   const match = memberships.find((m) => m.tenant_id === requestedTenantId);
   return match ? { ok: true, membership: match } : { ok: false, reason: 'FORBIDDEN' };
+}
+
+export type AccessDecision =
+  | { ok: true; membership: MembershipRow }
+  | { ok: false; status: 403; code: 'NO_MEMBERSHIP' | 'TENANT_REQUIRED' | 'FORBIDDEN' | 'MFA_REQUIRED' };
+
+/**
+ * Decisão completa de acesso a uma rota de condomínio:
+ * 1. condomínio válido para o usuário;
+ * 2. MFA (aal2) quando algum papel no condomínio exige (E1.2);
+ * 3. permissão da rota, se declarada (E1.7).
+ */
+export function decideAccess(input: {
+  memberships: readonly MembershipRow[];
+  requestedTenantId: string | undefined;
+  acr: AuthLevel;
+  permission?: Permission;
+}): AccessDecision {
+  const sel = selectTenant(input.memberships, input.requestedTenantId);
+  if (!sel.ok) return { ok: false, status: 403, code: sel.reason };
+  const { roles } = sel.membership;
+  if (requiresMfa(roles) && input.acr !== 'aal2') return { ok: false, status: 403, code: 'MFA_REQUIRED' };
+  if (input.permission && !can(roles, input.permission)) return { ok: false, status: 403, code: 'FORBIDDEN' };
+  return { ok: true, membership: sel.membership };
+}
+
+export function acrFromClaim(acr: unknown): AuthLevel {
+  return acr === 'aal2' ? 'aal2' : 'aal1';
 }
