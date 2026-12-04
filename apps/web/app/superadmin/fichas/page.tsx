@@ -42,9 +42,9 @@ export default async function IntakesPage() {
           ['Aprovadas', count('approved')],
           ['Links vencidos', list.filter((i) => i.expired).length],
         ].map(([label, n]) => (
-          <div key={label as string} className="rounded-xl bg-surface p-4 shadow-sm">
+          <div key={label as string} className="rounded-xl border-t-4 border-gold bg-surface p-4 shadow-sm">
             <p className="text-sm text-ink-muted">{label}</p>
-            <p className="text-2xl font-semibold tabular-nums">{n}</p>
+            <p className="text-3xl font-semibold tabular-nums text-primary">{n}</p>
           </div>
         ))}
       </div>

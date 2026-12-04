@@ -24,7 +24,9 @@ function LinkResult({ link, intro }: { link: CreateIntakeResponse; intro: string
   const msg = `Olá! Para cadastrar o condomínio no MEUCONDOMINIO (SECURITY3C), preencha a ficha do imóvel neste link. Ele vale até ${fmt(link.expiresAt)} e salva sozinho:\n${link.url}`;
   return (
     <div className="space-y-3" role="status">
-      <Alert kind="success">{intro} Vale até {fmt(link.expiresAt)}. Este link só aparece agora: copie e envie ao síndico.</Alert>
+      <Alert kind="success">
+        {intro} Vale até {fmt(link.expiresAt)}. Este link só aparece agora: copie e envie ao síndico.
+      </Alert>
       <p className="break-all rounded-lg bg-surface-muted p-3 font-mono text-xs">{link.url}</p>
       <div className="flex flex-wrap gap-2">
         <CopyButton text={link.url} label="Copiar link" />
@@ -69,10 +71,14 @@ export function NewIntakeLink() {
 
   return (
     <>
-      <div className="flex flex-col gap-3 rounded-2xl bg-gradient-to-br from-primary to-primary-hover p-5 text-white shadow-sm sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-2xl border-b-4 border-gold bg-brand p-5 text-brand-ink shadow-md sm:flex-row sm:items-center">
         <div className="flex-1">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">Cartão de cadastro</p>
           <p className="text-lg font-semibold">Novo condomínio? Envie a ficha do imóvel</p>
-          <p className="text-sm text-white/85">O síndico preenche pelo celular: CNPJ, endereço, torres e unidades, áreas de lazer, planta e fotos. Você revisa e aprova; o sistema cria tudo e convida o síndico.</p>
+          <p className="text-sm text-brand-ink/85">
+            O síndico preenche pelo celular: CNPJ, endereço, torres e unidades, áreas de lazer, planta e fotos. Você revisa e aprova; o sistema cria tudo e
+            convida o síndico.
+          </p>
         </div>
         <button
           type="button"
@@ -81,7 +87,7 @@ export function NewIntakeLink() {
             setError(null);
             setOpen(true);
           }}
-          className="inline-flex h-12 items-center justify-center rounded-lg bg-white px-5 font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+          className="inline-flex h-12 items-center justify-center rounded-lg bg-gold px-5 font-semibold text-brand hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand"
         >
           Gerar link da ficha
         </button>
@@ -93,7 +99,15 @@ export function NewIntakeLink() {
           <form onSubmit={submit} noValidate className="space-y-4">
             <Field name="label" label="Referência interna" placeholder="Ex.: Residencial Jardins — indicação do João" error={errors.label} required />
             <Field name="contactName" label="Nome de quem vai preencher (opcional)" hint="Aparece na saudação da ficha" error={errors.contactName} />
-            <Field name="validDays" label="Validade do link (dias)" type="number" min={1} max={30} defaultValue={INTAKE_DEFAULT_DAYS} error={errors.validDays} />
+            <Field
+              name="validDays"
+              label="Validade do link (dias)"
+              type="number"
+              min={1}
+              max={30}
+              defaultValue={INTAKE_DEFAULT_DAYS}
+              error={errors.validDays}
+            />
             {error && <Alert kind="error">{error}</Alert>}
             <button type="submit" className={`${buttonPrimary} w-full`} disabled={busy}>
               {busy ? 'Gerando…' : 'Gerar link'}
@@ -155,7 +169,13 @@ export function IntakeActions({ id, status, expired, canApprove }: { id: string;
     <div className="flex flex-wrap gap-2">
       {status === 'submitted' && (
         <>
-          <button type="button" className={buttonPrimary} onClick={() => setAction('approve')} disabled={!canApprove} title={canApprove ? undefined : 'Resolva as pendências ou devolva ao síndico'}>
+          <button
+            type="button"
+            className={buttonPrimary}
+            onClick={() => setAction('approve')}
+            disabled={!canApprove}
+            title={canApprove ? undefined : 'Resolva as pendências ou devolva ao síndico'}
+          >
             Aprovar e criar condomínio
           </button>
           <button type="button" className={buttonSecondary} onClick={() => setAction('return')}>
@@ -181,19 +201,29 @@ export function IntakeActions({ id, status, expired, canApprove }: { id: string;
 
       <Dialog
         open={action !== null}
-        title={{ approve: 'Aprovar a ficha', return: 'Devolver para correção', reject: 'Recusar a ficha', revoke: 'Revogar o link', reissue: 'Gerar novo link' }[action ?? 'approve']}
+        title={
+          { approve: 'Aprovar a ficha', return: 'Devolver para correção', reject: 'Recusar a ficha', revoke: 'Revogar o link', reissue: 'Gerar novo link' }[
+            action ?? 'approve'
+          ]
+        }
         onClose={close}
       >
         {approved ? (
           <div className="space-y-3" role="status">
             <Alert kind="success">
-              Condomínio criado em teste: {approved.createdStructures} {approved.createdStructures === 1 ? 'grupo' : 'grupos'}, {approved.createdUnits} unidades e {approved.createdAreas} áreas comuns.
+              Condomínio criado em teste: {approved.createdStructures} {approved.createdStructures === 1 ? 'grupo' : 'grupos'}, {approved.createdUnits} unidades
+              e {approved.createdAreas} áreas comuns.
             </Alert>
             <p className="text-sm">Convite do síndico (vale até {fmt(approved.syndicInvite.expiresAt)}). Envie agora; ele só aparece aqui:</p>
             <p className="break-all rounded-lg bg-surface-muted p-3 font-mono text-xs">{approved.syndicInvite.acceptUrl}</p>
             <div className="flex flex-wrap gap-2">
               <CopyButton text={approved.syndicInvite.acceptUrl} label="Copiar convite" />
-              <a className={buttonSecondary} href={`https://wa.me/?text=${encodeURIComponent(`Sua ficha foi aprovada! Crie seu acesso ao MEUCONDOMINIO neste link: ${approved.syndicInvite.acceptUrl}`)}`} target="_blank" rel="noopener noreferrer">
+              <a
+                className={buttonSecondary}
+                href={`https://wa.me/?text=${encodeURIComponent(`Sua ficha foi aprovada! Crie seu acesso ao MEUCONDOMINIO neste link: ${approved.syndicInvite.acceptUrl}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Enviar pelo WhatsApp
               </a>
             </div>
@@ -212,7 +242,14 @@ export function IntakeActions({ id, status, expired, canApprove }: { id: string;
               <>
                 <label className="block">
                   <span className="mb-1 block text-sm font-medium">O que precisa ser corrigido?</span>
-                  <textarea name="note" required minLength={5} maxLength={2000} className="block min-h-[120px] w-full rounded-lg border border-ink-muted/30 bg-surface p-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-invalid={Boolean(errors.note)} />
+                  <textarea
+                    name="note"
+                    required
+                    minLength={5}
+                    maxLength={2000}
+                    className="block min-h-[120px] w-full rounded-lg border border-ink-muted/30 bg-surface p-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    aria-invalid={Boolean(errors.note)}
+                  />
                   {errors.note && <span className="mt-1 block text-sm text-danger">{errors.note}</span>}
                 </label>
                 <Field name="extendDays" label="Garantir validade por mais (dias)" type="number" min={1} max={30} defaultValue={INTAKE_DEFAULT_DAYS} />
@@ -222,7 +259,14 @@ export function IntakeActions({ id, status, expired, canApprove }: { id: string;
             {action === 'reject' && (
               <label className="block">
                 <span className="mb-1 block text-sm font-medium">Motivo</span>
-                <textarea name="reason" required minLength={5} maxLength={2000} className="block min-h-[100px] w-full rounded-lg border border-ink-muted/30 bg-surface p-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-invalid={Boolean(errors.reason)} />
+                <textarea
+                  name="reason"
+                  required
+                  minLength={5}
+                  maxLength={2000}
+                  className="block min-h-[100px] w-full rounded-lg border border-ink-muted/30 bg-surface p-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  aria-invalid={Boolean(errors.reason)}
+                />
                 {errors.reason && <span className="mt-1 block text-sm text-danger">{errors.reason}</span>}
               </label>
             )}
