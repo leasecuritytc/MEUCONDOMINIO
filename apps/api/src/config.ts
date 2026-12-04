@@ -26,4 +26,6 @@ export const config = {
   cpfHmacKey: () => required('CPF_HMAC_KEY'),
   /** Chave da cifra de dados pessoais (CPF). Em produção, chave de dados do KMS. */
   piiEncKey: () => required('PII_ENC_KEY'),
+  /** Pasta dos anexos (plantas, croquis, fotos). No VPS é um volume persistente com backup. */
+  uploadDir: () => process.env.UPLOAD_DIR || './data/uploads',
 };
