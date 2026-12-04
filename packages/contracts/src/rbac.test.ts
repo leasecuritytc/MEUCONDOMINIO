@@ -11,6 +11,10 @@ describe('RBAC', () => {
     for (const r of ROLES) expect(can([r], 'audit.read')).toBe(r === 'platform_admin');
   });
 
+  it('fotos e vídeos do condomínio só o superadmin gerencia (white-label)', () => {
+    for (const r of ROLES) expect(can([r], 'media.manage')).toBe(r === 'platform_admin');
+  });
+
   it('superadmin tem todas as permissões', () => {
     expect(permissionsOf(['platform_admin'])).toEqual([...PERMISSIONS]);
   });

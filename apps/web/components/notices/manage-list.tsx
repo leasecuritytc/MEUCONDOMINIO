@@ -9,6 +9,7 @@ import { Alert, Field, buttonPrimary, buttonSecondary } from '@/components/ui/fi
 import { bff } from '@/lib/client-api';
 import { validate, type FieldErrors } from '@/lib/form';
 import { CategoryChip, PriorityBadge, StatusBadge, formatDateTime } from './badges';
+import { EmptyState } from '@/components/ui/empty-state';
 
 /** Lista da gestão: situação, alcance (leram/ciente) e ações por aviso. */
 export function ManageList({ items, notice }: { items: NoticeManageItem[]; notice: string | null }) {
@@ -47,7 +48,7 @@ export function ManageList({ items, notice }: { items: NoticeManageItem[]; notic
         </Link>
       </div>
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-ink-muted/30 p-8 text-center text-ink-muted">Nenhum aviso ainda. Crie o primeiro.</p>
+        <EmptyState art="avisos" title="Nenhum aviso ainda">Crie o primeiro comunicado para os moradores.</EmptyState>
       ) : (
         <ul className="space-y-3">
           {items.map((n) => {
