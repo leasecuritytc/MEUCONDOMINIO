@@ -36,9 +36,11 @@ import { MeController } from './tenancy/me.controller';
 import { PlatformIntakesController, PublicIntakesController } from './intake/intake.controller';
 import { IntakeService } from './intake/intake.service';
 import { IntakeStorage } from './intake/intake.storage';
+import { PlatformResidentSignupController, PublicResidentSignupController, ResidentsController } from './residents/residents.controller';
+import { ResidentsService } from './residents/residents.service';
 
 @Module({
-  controllers: [HealthController, MeController, SessionsController, InvitationsController, PublicInvitationsController, PlatformController, RegistryController, StaffController, HouseholdController, MyUnitController, NoticesController, TicketsController, FinanceController, AsaasWebhookController, MaintenanceController, PlatformBillingController, SubscriptionController, PlatformCommissionsController, PlatformAsaasWebhookController, LgpdController, PlatformAuditController, IncidentsController, PlatformIncidentsController, PlatformIntakesController, PublicIntakesController],
-  providers: [DbService, AuditService, AuthGuard, KeycloakAdminService, InvitationsService, RegistryService, RegistryImportService, StaffService, HouseholdService, MyUnitService, NoticesService, TicketsService, FinanceService, MaintenanceService, BillingService, LgpdService, ChannelsService, IncidentsService, NfseService, CommissionsService, IntakeService, IntakeStorage],
+  controllers: [HealthController, MeController, SessionsController, InvitationsController, PublicInvitationsController, PlatformController, RegistryController, StaffController, HouseholdController, MyUnitController, NoticesController, TicketsController, FinanceController, AsaasWebhookController, MaintenanceController, PlatformBillingController, SubscriptionController, PlatformCommissionsController, PlatformAsaasWebhookController, LgpdController, PlatformAuditController, IncidentsController, PlatformIncidentsController, PlatformIntakesController, PublicIntakesController, ResidentsController, PlatformResidentSignupController, PublicResidentSignupController],
+  providers: [DbService, AuditService, AuthGuard, KeycloakAdminService, InvitationsService, RegistryService, RegistryImportService, StaffService, HouseholdService, MyUnitService, NoticesService, TicketsService, FinanceService, MaintenanceService, BillingService, LgpdService, ChannelsService, IncidentsService, NfseService, CommissionsService, IntakeService, IntakeStorage, ResidentsService],
 })
 export class AppModule {}
