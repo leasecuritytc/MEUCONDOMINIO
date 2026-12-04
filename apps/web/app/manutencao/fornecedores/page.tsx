@@ -6,7 +6,7 @@ import { SupplierForm } from '@/components/maintenance/forms';
 import { apiGet } from '@/lib/api';
 import { requireMaintenance } from '@/lib/maintenance-guard';
 
-export const metadata: Metadata = { title: 'Fornecedores — S3C Condo' };
+export const metadata: Metadata = { title: 'Fornecedores — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function SuppliersPage() {

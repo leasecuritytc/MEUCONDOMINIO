@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { TERMS_VERSION as VERSION } from '@s3c/contracts';
 
-export const metadata: Metadata = { title: 'Termos de Uso — S3C Condo' };
+export const metadata: Metadata = { title: 'Termos de Uso — Meu Condomínio' };
 
 export default function Page() {
   return (

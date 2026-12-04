@@ -5,7 +5,7 @@ import { NoticeForm } from '@/components/notices/notice-form';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Novo aviso — S3C Condo' };
+export const metadata: Metadata = { title: 'Novo aviso — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function NewNoticePage() {

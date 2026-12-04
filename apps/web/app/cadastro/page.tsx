@@ -5,7 +5,7 @@ import { RegistryBrowser } from '@/components/registry/registry-browser';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Cadastro — S3C Condo' };
+export const metadata: Metadata = { title: 'Cadastro — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 /** Cadastro do condomínio (M02): estrutura e unidades. */

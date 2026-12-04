@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { TicketDetail } from '@/components/tickets/ticket-detail';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Chamado — S3C Condo' };
+export const metadata: Metadata = { title: 'Chamado — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 /** Detalhe do chamado (T4.3 e T4.5). O servidor devolve a projeção do papel de quem abre. */

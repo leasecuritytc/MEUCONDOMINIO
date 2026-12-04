@@ -6,7 +6,7 @@ import { LinkForm, ResellerForm } from '@/components/billing/commission-forms';
 import { bp, brl, day } from '@/components/billing/common';
 import { platformGet } from '@/lib/platform-guard';
 
-export const metadata: Metadata = { title: 'Comissões — S3C Condo' };
+export const metadata: Metadata = { title: 'Comissões — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function CommissionsPage() {

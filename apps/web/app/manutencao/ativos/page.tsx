@@ -7,7 +7,7 @@ import { AssetForm } from '@/components/maintenance/forms';
 import { apiGet } from '@/lib/api';
 import { requireMaintenance } from '@/lib/maintenance-guard';
 
-export const metadata: Metadata = { title: 'Ativos — S3C Condo' };
+export const metadata: Metadata = { title: 'Ativos — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function AssetsPage() {

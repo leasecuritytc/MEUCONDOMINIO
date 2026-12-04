@@ -5,7 +5,7 @@ import { WO_STATUS_LABELS, type AssignedWorkOrder, type CurrentTenantResponse, f
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Minhas ordens de serviço — S3C Condo' };
+export const metadata: Metadata = { title: 'Minhas ordens de serviço — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function MyWorkOrdersPage() {

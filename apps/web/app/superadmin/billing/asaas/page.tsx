@@ -3,7 +3,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { AsaasConfigForm } from '@/components/billing/forms';
 import { platformGet } from '@/lib/platform-guard';
 
-export const metadata: Metadata = { title: 'Conta Asaas da SECURITY3C — S3C Condo' };
+export const metadata: Metadata = { title: 'Conta Asaas da SECURITY3C — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 interface Cfg { configured: boolean; environment?: string; keyLast4?: string; accountCnpj?: string; updatedAt?: string }

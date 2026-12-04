@@ -7,7 +7,7 @@ import { DocumentForm } from '@/components/maintenance/forms';
 import { apiGet } from '@/lib/api';
 import { requireMaintenance } from '@/lib/maintenance-guard';
 
-export const metadata: Metadata = { title: 'Conformidade — S3C Condo' };
+export const metadata: Metadata = { title: 'Conformidade — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function CompliancePage() {

@@ -8,7 +8,7 @@ import { ConnectionPanel, SettingsPanel } from '@/components/finance/connection-
 import { FinesPanel } from '@/components/finance/fines-panel';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Financeiro — S3C Condo' };
+export const metadata: Metadata = { title: 'Financeiro — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function FinancePage() {

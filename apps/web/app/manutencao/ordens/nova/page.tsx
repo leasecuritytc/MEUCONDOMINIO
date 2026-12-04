@@ -5,7 +5,7 @@ import { WorkOrderForm } from '@/components/maintenance/forms';
 import { apiGet } from '@/lib/api';
 import { requireMaintenance } from '@/lib/maintenance-guard';
 
-export const metadata: Metadata = { title: 'Nova OS — S3C Condo' };
+export const metadata: Metadata = { title: 'Nova OS — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 /** Nova ordem de serviço. Com ?chamado=<id>&titulo=..., nasce ligada ao chamado (concluir a OS resolve o chamado). */

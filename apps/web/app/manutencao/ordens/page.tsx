@@ -6,7 +6,7 @@ import { WoBadge, brl, dateTime, navLink } from '@/components/maintenance/common
 import { apiGet } from '@/lib/api';
 import { requireMaintenance } from '@/lib/maintenance-guard';
 
-export const metadata: Metadata = { title: 'Ordens de serviço — S3C Condo' };
+export const metadata: Metadata = { title: 'Ordens de serviço — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function WorkOrdersPage({ searchParams }: { searchParams: { status?: string } }) {

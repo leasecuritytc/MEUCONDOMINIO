@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { buttonPrimary } from '@/components/ui/field';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Superadmin — S3C Condo' };
+export const metadata: Metadata = { title: 'Superadmin — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 const STATUS: Record<string, string> = {

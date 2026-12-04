@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { Alert } from '@/components/ui/field';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Relatório do aviso — S3C Condo' };
+export const metadata: Metadata = { title: 'Relatório do aviso — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 /** Relatório de alcance e leitura (M03, T3.4): quem recebeu, abriu e deu ciência. */

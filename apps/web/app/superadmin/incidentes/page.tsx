@@ -3,7 +3,7 @@ import { formatDateTimeBR, INCIDENT_STATUS_LABELS, RISK_LABELS, type IncidentVie
 import { PageHeader } from '@/components/shell/page-header';
 import { platformGet } from '@/lib/platform-guard';
 
-export const metadata: Metadata = { title: 'Incidentes — S3C Condo' };
+export const metadata: Metadata = { title: 'Incidentes — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 type Row = IncidentView & { tenantId: string; tenantName: string };

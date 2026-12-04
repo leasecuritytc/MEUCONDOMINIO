@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { Alert } from '@/components/ui/field';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Editar aviso — S3C Condo' };
+export const metadata: Metadata = { title: 'Editar aviso — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function EditNoticePage({ params, searchParams }: { params: { id: string }; searchParams: { criado?: string; erro?: string } }) {

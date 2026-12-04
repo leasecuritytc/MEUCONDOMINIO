@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { TicketList } from '@/components/tickets/ticket-list';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Central de chamados — S3C Condo' };
+export const metadata: Metadata = { title: 'Central de chamados — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 const SLA_FILTERS = [
