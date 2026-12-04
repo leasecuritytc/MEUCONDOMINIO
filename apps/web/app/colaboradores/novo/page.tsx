@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { StaffForm } from '@/components/staff/staff-form';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Novo colaborador — S3C Condo' };
+export const metadata: Metadata = { title: 'Novo colaborador — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function NewStaffPage({ searchParams }: { searchParams: { escopo?: string } }) {

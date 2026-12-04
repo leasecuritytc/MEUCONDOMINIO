@@ -7,7 +7,7 @@ import { SettingsForm } from '@/components/maintenance/forms';
 import { apiGet } from '@/lib/api';
 import { requireMaintenance } from '@/lib/maintenance-guard';
 
-export const metadata: Metadata = { title: 'Manutenção — S3C Condo' };
+export const metadata: Metadata = { title: 'Manutenção — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function MaintenancePage() {

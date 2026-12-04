@@ -6,7 +6,7 @@ import { Mural } from '@/components/notices/mural';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Avisos — S3C Condo' };
+export const metadata: Metadata = { title: 'Avisos — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 /** Mural de avisos (M03, T3.1). */

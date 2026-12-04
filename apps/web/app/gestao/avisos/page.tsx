@@ -5,7 +5,7 @@ import { ManageList } from '@/components/notices/manage-list';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Gestão de avisos — S3C Condo' };
+export const metadata: Metadata = { title: 'Gestão de avisos — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 /** Gestão de avisos (M03, T3.3 e T3.4): rascunhos, agendados, publicados e arquivados. */

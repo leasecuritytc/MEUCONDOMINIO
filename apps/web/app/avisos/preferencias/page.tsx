@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { PrefsForm } from '@/components/notices/prefs-form';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Como quero ser avisado — S3C Condo' };
+export const metadata: Metadata = { title: 'Como quero ser avisado — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function PrefsPage() {

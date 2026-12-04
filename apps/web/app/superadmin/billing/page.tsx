@@ -6,7 +6,7 @@ import { ActionButton, RunCycleForm } from '@/components/billing/forms';
 import { SubBadge, Stat, brl } from '@/components/billing/common';
 import { platformGet } from '@/lib/platform-guard';
 
-export const metadata: Metadata = { title: 'Receita da plataforma — S3C Condo' };
+export const metadata: Metadata = { title: 'Receita da plataforma — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 interface Overview {

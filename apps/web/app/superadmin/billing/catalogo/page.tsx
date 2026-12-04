@@ -5,7 +5,7 @@ import { CatalogForm, ReasonButton } from '@/components/billing/forms';
 import { brl } from '@/components/billing/common';
 import { platformGet } from '@/lib/platform-guard';
 
-export const metadata: Metadata = { title: 'Catálogo — S3C Condo' };
+export const metadata: Metadata = { title: 'Catálogo — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 interface Item { code: string; kind: CatalogKind; name: string; unitPriceCents: number; floorCents: number; includedQty: number; overageCents: number; entitlements: string[]; retired: boolean; retireReason: string | null }

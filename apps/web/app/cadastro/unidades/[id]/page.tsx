@@ -5,7 +5,7 @@ import { UnitSheet } from '@/components/registry/unit-sheet';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Unidade — S3C Condo' };
+export const metadata: Metadata = { title: 'Unidade — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 export default async function UnitPage({ params }: { params: { id: string } }) {

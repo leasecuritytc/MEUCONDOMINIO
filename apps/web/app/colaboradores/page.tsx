@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { StaffBrowser } from '@/components/staff/staff-browser';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Colaboradores — S3C Condo' };
+export const metadata: Metadata = { title: 'Colaboradores — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 /** Colaboradores e empresas terceirizadas (M02, E2.7/E2.8). */

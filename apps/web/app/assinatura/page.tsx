@@ -6,7 +6,7 @@ import { AcceptButton } from '@/components/billing/forms';
 import { InvBadge, SubBadge, Stat, bp, brl, day } from '@/components/billing/common';
 import { apiGet } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Minha assinatura — S3C Condo' };
+export const metadata: Metadata = { title: 'Minha assinatura — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 const GUIDE: Record<string, string> = {

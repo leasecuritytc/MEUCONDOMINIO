@@ -6,7 +6,7 @@ import { ActionButton, ReasonButton } from '@/components/billing/forms';
 import { InvBadge, brl, day } from '@/components/billing/common';
 import { platformGet } from '@/lib/platform-guard';
 
-export const metadata: Metadata = { title: 'Faturas — S3C Condo' };
+export const metadata: Metadata = { title: 'Faturas — Meu Condomínio' };
 export const dynamic = 'force-dynamic';
 
 const FILTERS = [['', 'Todas'], ['open', 'Em aberto'], ['overdue', 'Em atraso'], ['draft', 'Rascunhos'], ['paid', 'Pagas']] as const;
