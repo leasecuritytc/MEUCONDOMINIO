@@ -4,3 +4,5 @@
 - Plano de execução do MVP (12 sprints, backlog e estimativas): https://claude.ai/artifact/VzRM1YWbdj23KgzdJYdrif
 
 Este repositório implementa a sprint S1 (fundação) e segue o backlog do plano.
+
+- PRD do cartão de cadastro (ficha do imóvel, moradores, página): [docs/prd/cartao-de-cadastro.md](prd/cartao-de-cadastro.md)
