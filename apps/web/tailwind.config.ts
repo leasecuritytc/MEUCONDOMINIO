@@ -13,6 +13,8 @@ const config: Config = {
         warning: 'rgb(var(--c-warning) / <alpha-value>)',
         success: 'rgb(var(--c-success) / <alpha-value>)',
         surface: { DEFAULT: 'rgb(var(--c-surface) / <alpha-value>)', muted: 'rgb(var(--c-surface-muted) / <alpha-value>)' },
+        brand: { DEFAULT: 'rgb(var(--c-brand) / <alpha-value>)', ink: 'rgb(var(--c-brand-ink) / <alpha-value>)' },
+        gold: 'rgb(var(--c-gold) / <alpha-value>)',
         ink: { DEFAULT: 'rgb(var(--c-text) / <alpha-value>)', muted: 'rgb(var(--c-text-muted) / <alpha-value>)' },
       },
       fontFamily: { sans: ['var(--font-inter)', 'system-ui', 'sans-serif'] },

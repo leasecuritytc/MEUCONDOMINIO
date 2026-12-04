@@ -89,7 +89,11 @@ services:
   api:
     image: s3c-vps-app
     restart: unless-stopped
-    environment: *app-env
+    environment:
+      <<: *app-env
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
     working_dir: /app/apps/api
     command: ["node", "--enable-source-maps", "dist/main.js"]
     depends_on:
@@ -143,3 +147,4 @@ services:
 volumes:
   pgdata:
   caddydata:
+  uploads:

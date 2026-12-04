@@ -3,25 +3,30 @@
 @tailwind utilities;
 
 :root {
-  --c-primary: 11 61 145;      /* #0B3D91 */
-  --c-primary-hover: 10 50 119;/* #0A3277 */
-  --c-accent: 0 179 164;       /* #00B3A4 */
+  /* Identidade SECURITY3C: verde-floresta, dourado e creme. */
+  --c-primary: 11 93 58;       /* #0B5D3A */
+  --c-primary-hover: 8 71 44;  /* #08472C */
+  --c-accent: 147 104 38;      /* #936826 (ouro escuro: foco e destaques) */
   --c-danger: 198 40 40;       /* #C62828 */
-  --c-warning: 178 106 0;      /* #B26A00 */
+  --c-warning: 150 88 0;       /* #965800 */
   --c-success: 46 125 50;      /* #2E7D32 */
   --c-surface: 255 255 255;
-  --c-surface-muted: 244 246 250;
-  --c-text: 15 23 42;
-  --c-text-muted: 71 85 105;
+  --c-surface-muted: 247 241 225; /* #F7F1E1 (creme) */
+  --c-text: 22 32 26;          /* #16201A */
+  --c-text-muted: 79 91 83;    /* #4F5B53 */
+  --c-brand: 11 46 27;         /* #0B2E1B (faixa do logo) */
+  --c-brand-ink: 247 241 225;  /* #F7F1E1 */
+  --c-gold: 204 160 83;        /* #CCA053 (só decorativo) */
 }
 
 .dark {
-  --c-primary: 96 140 230;
-  --c-primary-hover: 120 160 240;
-  --c-surface: 15 23 42;
-  --c-surface-muted: 2 6 23;
-  --c-text: 241 245 249;
-  --c-text-muted: 148 163 184;
+  --c-primary: 76 194 138;
+  --c-primary-hover: 110 210 160;
+  --c-accent: 243 213 137;
+  --c-surface: 23 31 25;
+  --c-surface-muted: 11 18 13;
+  --c-text: 232 238 233;
+  --c-text-muted: 154 168 158;
 }
 
 @media (prefers-reduced-motion: reduce) {
