@@ -35,7 +35,7 @@ export default async function IntakesPage() {
     <main className="mx-auto min-h-dvh w-full max-w-5xl px-4 py-8">
       <PageHeader title="Fichas do imóvel" subtitle="Cartão de cadastro enviado ao síndico por link" back="/superadmin" />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           ['Aguardando síndico', count('open') + count('returned')],
           ['Para revisar', count('submitted')],
