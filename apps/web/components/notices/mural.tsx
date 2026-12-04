@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { NOTICE_CATEGORIES, NOTICE_CATEGORY_LABELS, type NoticeCard, type NoticeCategory } from '@s3c/contracts';
 import { CategoryChip, PriorityBadge, formatDateTime } from './badges';
+import { EmptyState } from '@/components/ui/empty-state';
 
 /** Mural do morador: fixados no topo, filtro por categoria e marcação de não lido. */
 export function Mural({ notices }: { notices: NoticeCard[] }) {
@@ -29,7 +30,7 @@ export function Mural({ notices }: { notices: NoticeCard[] }) {
         </div>
       )}
       {shown.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-ink-muted/30 p-8 text-center text-ink-muted">Nenhum aviso por aqui</p>
+        <EmptyState art="avisos" title="Nenhum aviso por aqui">Quando a administração publicar um comunicado, ele aparece neste mural.</EmptyState>
       ) : (
         <ul className="space-y-3" aria-live="polite">
           {shown.map((n) => (

@@ -30,6 +30,8 @@ export const PERMISSIONS = [
   'own_unit.read',
   'own_unit.write',
   'platform.tenants.manage',
+  /** Fotos e vídeos do condomínio (white-label): só o superadmin envia, edita e arquiva. */
+  'media.manage',
   'audit.read',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
