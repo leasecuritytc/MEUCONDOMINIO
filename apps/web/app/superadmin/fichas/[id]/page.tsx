@@ -14,10 +14,12 @@ import {
   intakeGroupUnits,
   intakeGroupSummary,
   type IntakeDetail,
+  type ResidentSignupSettings,
 } from '@s3c/contracts';
 import { IntakeActions } from '@/components/intake/admin';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
+import { ResidentSignupToggle } from '@/components/residents/platform';
 
 export const metadata: Metadata = { title: 'Ficha do imóvel — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
@@ -42,6 +44,7 @@ export default async function IntakeDetailPage({ params }: { params: { id: strin
     redirect('/superadmin/fichas');
   }
   const i = res.data;
+  const signup = i.tenantId ? await apiGet<ResidentSignupSettings>(`/platform/tenants/${i.tenantId}/resident-signup`) : null;
   const d = i.data;
   const id = d.identification ?? {};
   const ad = d.address ?? {};
@@ -91,6 +94,7 @@ export default async function IntakeDetailPage({ params }: { params: { id: strin
       <div className="mb-8">
         <IntakeActions id={i.id} status={i.status} expired={i.expired} canApprove={i.issues.length === 0} />
         {i.tenantId && <p className="mt-2 text-sm text-success">Condomínio criado a partir desta ficha.</p>}
+        {i.tenantId && signup?.ok && <ResidentSignupToggle tenantId={i.tenantId} initial={signup.data} />}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

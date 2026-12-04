@@ -115,6 +115,11 @@ export function RegistryBrowser({
             <Link href="/cadastro/importar" className={buttonSecondary}>
               Importar planilha
             </Link>
+            {residents && (
+              <Link href="/cadastro/moradores" className={buttonSecondary}>
+                Link dos moradores
+              </Link>
+            )}
             <button type="button" className={buttonPrimary} onClick={() => (setErrors({}), setBanner(null), setOpen(true))}>
               {feminine ? 'Nova' : 'Novo'} {unitWord}
             </button>
