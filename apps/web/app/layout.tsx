@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: 'Gestão condominial com segurança integrada — SECURITY3C',
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0B3D91' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0B2E1B' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -4,6 +4,7 @@ import type { MeResponse } from '@s3c/contracts';
 import { LogoutButton } from '@/components/shell/logout-button';
 import { apiGet } from '@/lib/api';
 import { rolesLabel } from '@/lib/labels';
+import { Brand } from '@/components/shell/brand';
 
 export const metadata: Metadata = { title: 'Escolha o condomínio — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
@@ -82,7 +83,7 @@ function Shell({ children, name }: { children: React.ReactNode; name?: string })
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 py-8">
       <header className="mb-6 flex items-center justify-between">
-        <p className="text-sm font-semibold tracking-wide text-primary">MEUCONDOMINIO</p>
+        <Brand className="mb-3" />
         <LogoutButton />
       </header>
       <h1 className="mb-1 text-2xl font-semibold">Escolha o condomínio</h1>
