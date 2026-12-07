@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { TICKET_TYPE_LABELS, type TicketListItem, type TicketManageListItem } from '@s3c/contracts';
 import { PriorityText, SlaBadge, StatusBadge, formatDateTime } from './badges';
+import { EmptyState } from '@/components/ui/empty-state';
 
 /** Lista de chamados (do autor ou da gestão). */
 export function TicketList({ items, empty, management = false }: { items: (TicketListItem | TicketManageListItem)[]; empty: string; management?: boolean }) {
-  if (items.length === 0) return <p className="rounded-xl border border-dashed border-ink-muted/30 p-8 text-center text-ink-muted">{empty}</p>;
+  if (items.length === 0) return <EmptyState art="chamados" title={empty} />;
   return (
     <ul className="space-y-3">
       {items.map((t) => {

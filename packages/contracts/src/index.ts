@@ -28,3 +28,4 @@ export * from './intake.js';
 export * from './residents.js';
 export * from './platform.js';
 export * from './reports.js';
+export * from './media.js';
