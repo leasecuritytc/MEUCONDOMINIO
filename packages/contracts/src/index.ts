@@ -26,3 +26,5 @@ export * from './incidents.js';
 export * from './fiscal.js';
 export * from './intake.js';
 export * from './residents.js';
+export * from './platform.js';
+export * from './reports.js';

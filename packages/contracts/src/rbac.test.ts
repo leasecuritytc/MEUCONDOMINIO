@@ -11,6 +11,10 @@ describe('RBAC', () => {
     for (const r of ROLES) expect(can([r], 'audit.read')).toBe(r === 'platform_admin');
   });
 
+  it('só síndico e administradora solicitam relatório; ninguém do condomínio gera', () => {
+    for (const r of ROLES) expect(can([r], 'report.request')).toBe(['platform_admin', 'org_admin', 'syndic'].includes(r));
+  });
+
   it('superadmin tem todas as permissões', () => {
     expect(permissionsOf(['platform_admin'])).toEqual([...PERMISSIONS]);
   });

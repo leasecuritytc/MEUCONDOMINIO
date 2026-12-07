@@ -12,6 +12,7 @@ Idioma de UI, mensagens, commits e documentação: **português do Brasil**.
 5. **Inadimplência nunca bloqueia** acesso físico, portaria, abertura de portas ou avisos urgentes.
 6. **Dados sensíveis** (CPF, biometria, saúde, chaves): cifrados, mascarados na UI e fora dos logs.
 7. **Nada é apagado de verdade** em pessoas, vínculos, cobranças e chamados: encerra-se com data e motivo. Exclusão física só pelo fluxo LGPD.
+8. **Superadmin único** (ADR-0022): só um ativo, garantido pelo banco. Admins subordinados recebem escopos do superadmin; auditoria, dashboard, relatórios/documentação e acesso aos condomínios nunca são delegáveis. Rota `@PlatformAdmin()` sem `@PlatformScope` é só do superadmin.
 
 ## Convenções
 

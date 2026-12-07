@@ -3,7 +3,7 @@ import { incidentAnpdSchema, incidentAssessSchema, incidentCloseSchema, incident
 import { parseBody } from '../common/validation';
 import { AuthGuard } from '../tenancy/auth.guard';
 import { Ctx, Identity } from '../tenancy/ctx.decorator';
-import { PlatformAdmin, RequirePermission } from '../tenancy/decorators';
+import { PlatformAdmin, PlatformScope, RequirePermission } from '../tenancy/decorators';
 import type { IdentityContext, RequestContext } from '../tenancy/request-context';
 import { IncidentsService } from './incidents.service';
 import { LgpdService, type ActorLike, type AuditFilter } from './lgpd.service';
@@ -63,7 +63,7 @@ export class LgpdController {
   }
 }
 
-/** Console de auditoria: leitura exclusiva do superadmin (diretriz do proprietário). */
+/** Console de auditoria: leitura exclusiva do superadmin único; nunca delegável a admin subordinado (ADR-0022). */
 @Controller('platform/audit')
 @UseGuards(AuthGuard)
 @PlatformAdmin()
@@ -167,6 +167,7 @@ export class IncidentsController {
 @Controller('platform/incidents')
 @UseGuards(AuthGuard)
 @PlatformAdmin()
+@PlatformScope('incidents')
 export class PlatformIncidentsController {
   constructor(private readonly svc: IncidentsService) {}
 

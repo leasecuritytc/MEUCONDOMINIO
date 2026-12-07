@@ -40,7 +40,7 @@ Todas entram em http://localhost:3000. Quem tem **MFA obrigatório** configura o
 
 | Perfil | Login | Senha | MFA | Para testar |
 |---|---|---|---|---|
-| **Superadmin** (você) | `superadmin@s3c.local` | `Superadmin-dev-123` | Sim | Console, contratantes, billing da plataforma, auditoria; entra em qualquer condomínio |
+| **Superadmin** (você) | `superadmin@s3c.local` | `Superadmin-dev-123` | Sim | Superadmin único: console, dashboard, relatórios, admins subordinados, billing, auditoria; entra em qualquer condomínio |
 | Síndica | `sindica@s3c.local` (ou CPF `529.982.247-25`) | `Sindica-dev-123` | Sim | Gestão completa do Jardim das Flores; também é síndica do Vila Serena (seletor de condomínio) |
 | Morador proprietário | `morador@s3c.local` | `Morador-dev-123` | Não | Torre A › 101: avisos, chamados, boleto, minha unidade, LGPD |
 | Moradora inquilina | `inquilina@s3c.local` | `Inquilina-dev-123` | Não | Torre B › 202: é a unidade reclamada por barulho (sigilo do reclamante) |

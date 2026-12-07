@@ -11,7 +11,10 @@ INSERT INTO app.users (id, idp_subject, email, display_name) VALUES
   ('c0000000-0000-4000-8000-000000000003', '0b6f1c1e-0000-4000-8000-000000000003', 'morador@s3c.local',    'Bruno Morador')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO app.platform_admins (user_id) VALUES ('c0000000-0000-4000-8000-000000000001')
+-- Superadmin único (ADR-0022): só entra se ainda não houver um ativo.
+INSERT INTO app.platform_admins (user_id, level)
+SELECT 'c0000000-0000-4000-8000-000000000001', 'superadmin'
+WHERE NOT EXISTS (SELECT 1 FROM app.platform_admins WHERE level = 'superadmin' AND revoked_at IS NULL)
 ON CONFLICT (user_id) DO NOTHING;
 
 INSERT INTO app.memberships (tenant_id, user_id, roles, status) VALUES
