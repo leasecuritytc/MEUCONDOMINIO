@@ -25,3 +25,4 @@ export * from './channels.js';
 export * from './incidents.js';
 export * from './fiscal.js';
 export * from './intake.js';
+export * from './residents.js';

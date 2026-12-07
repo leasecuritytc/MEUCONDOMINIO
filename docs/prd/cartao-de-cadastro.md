@@ -162,8 +162,18 @@ Mobile-first, rótulos explícitos, foco visível, alvos de 44 px, erros ligados
 
 ## 11. Etapas de entrega
 
-| Etapa | Entrega                                                                                                    | Situação                  |
-| ----- | ---------------------------------------------------------------------------------------------------------- | ------------------------- |
-| 1     | Ficha do imóvel por link com 3 tipos, revisão e aprovação                                                  | PR #24                    |
-| 2     | Link de moradores: unidade, pessoas, telefone, veículos, aceite LGPD, aprovação pelo síndico, QR por bloco | Após aprovação da etapa 1 |
-| 3     | Página do condomínio com fotos, vídeo e identidade do condomínio (white-label pelo superadmin)             | Após etapa 2              |
+| Etapa | Entrega                                                                                                    | Situação               |
+| ----- | ---------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1     | Ficha do imóvel por link com 3 tipos, revisão e aprovação                                                  | Mesclada (PR #24)      |
+| 2     | Link de moradores: unidade, pessoas, telefone, veículos, aceite LGPD, aprovação pelo síndico, QR por bloco | Entregue, ver seção 12 |
+| 3     | Página do condomínio com fotos, vídeo e identidade do condomínio (white-label pelo superadmin)             | Após etapa 2           |
+
+## 12. Etapa 2: link de cadastro dos moradores
+
+**Fluxo.** O superadmin libera o recurso na ficha aprovada ("Liberar para o síndico"). O síndico ou a administração (permissão `people.write`) abre Cadastro, Link dos moradores e gera um link geral ou restrito a um bloco, com validade de 1 a 90 dias (padrão 30), mensagem pronta para o WhatsApp e QR em PNG para a portaria ou o elevador. O endereço só aparece na criação (o banco guarda o hash). O morador abre o link, escolhe bloco e unidade, informa quem mora e os veículos e envia. O cadastro fica pendente até a aprovação, que cria pessoas, vínculos e veículos numa única transação auditada.
+
+**Campos do morador.** Unidade (lista do link; no link de bloco, só as unidades daquele bloco). Pessoas (até 10): nome completo, vínculo (proprietário, inquilino, morador, dependente), celular (obrigatório na primeira pessoa), e-mail, responsável pelo pagamento. Veículos (até 6): tipo, placa (Mercosul ou antiga; bicicleta sem placa), marca, modelo, cor. Aceite da Política de Privacidade e declaração de veracidade. **CPF não é pedido** (minimização); a administração completa depois, se precisar.
+
+**Regras.** Pelo menos um proprietário ou inquilino; um só responsável pelo pagamento e nunca um dependente; placa válida e sem repetição; no máximo 3 cadastros pendentes por unidade; link revogado, vencido ou com o recurso bloqueado não abre. Na aprovação: nome já vinculado à unidade não é duplicado; o responsável pelo pagamento substitui o anterior (aviso antes); placa já cadastrada no condomínio bloqueia a aprovação com mensagem clara.
+
+**Segurança.** Tabelas `app.resident_links` e `app.resident_registrations` com `tenant_id`, RLS e chaves compostas; acesso público só pela função `app.resident_link_by_token` (hash SHA-256); token no cabeçalho `x-resident-token`, fora da URL da API; placas mascaradas nas listas; nada é apagado (link revogado e cadastro recusado guardam data e motivo).
