@@ -87,7 +87,19 @@ cd /opt/meucondominio && set -a && . infra/vps/.env && set +a
 docker compose --env-file infra/vps/.env -f infra/vps/docker-compose.yml exec -T keycloak bash -c "/opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:8080/auth --realm master --user admin --password '$KC_BOOTSTRAP_ADMIN_PASS' && /opt/keycloak/bin/kcadm.sh update realms/s3c -s displayName=MEUCONDOMINIO -s loginTheme=s3c"
 ```
 
+## E-mail (esqueci a senha e convites)
+
+Sem SMTP o Keycloak não consegue enviar e "Esqueci minha senha" falha. Use uma caixa de envio da SECURITY3C (ou um serviço como Brevo, Mailgun ou Amazon SES) e rode no servidor:
+
+```bash
+cd /opt/meucondominio
+SMTP_HOST=smtp.exemplo.com SMTP_PORT=587 SMTP_USER=usuario SMTP_PASS='senha' SMTP_FROM=nao-responda@security3c.com.br \
+  bash infra/vps/smtp.sh seu-email@exemplo.com
+```
+
+Depois teste em "Esqueci minha senha". Se o e-mail cair em spam, configure SPF e DKIM do domínio no provedor de envio.
+
 ## Ainda fora deste pacote
 
-- **E-mail (SMTP):** sem ele, "esqueci a senha" e convites por e-mail não saem.
+
 - **Produção real:** chave do Asaas de cada condomínio, CNPJ real da SECURITY3C, provedores de WhatsApp/SMS/e-mail e NFS-e.
