@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { tenantSelectSchema, type MeResponse } from '@s3c/contracts';
 import { env } from '@/lib/env';
-import { SESSION_COOKIE, SESSION_MAX_AGE, TENANT_COOKIE, cookieOptions, unseal, type Session } from '@/lib/session';
+import { SESSION_COOKIE, SESSION_MAX_AGE, TENANT_COOKIE, VIEW_AS_COOKIE, cookieOptions, unseal, type Session } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +23,7 @@ async function select(req: NextRequest, rawTenantId: unknown) {
   }
   const res = NextResponse.redirect(new URL('/inicio', env.appUrl()), 303);
   res.cookies.set(TENANT_COOKIE, parsed.data.tenantId, cookieOptions(SESSION_MAX_AGE));
+  res.cookies.delete(VIEW_AS_COOKIE);
   return res;
 }
 

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { env } from '@/lib/env';
-import { SESSION_COOKIE, TENANT_COOKIE, unseal, type Session } from '@/lib/session';
+import { SESSION_COOKIE, TENANT_COOKIE, VIEW_AS_COOKIE, parseViewAs, unseal, type Session } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +27,8 @@ async function handle(req: NextRequest, { params }: { params: { path: string[] }
     headers.authorization = `Bearer ${session.accessToken}`;
     const tenant = req.cookies.get(TENANT_COOKIE)?.value;
     if (tenant) headers['x-tenant-id'] = tenant;
+    const viewAs = parseViewAs(req.cookies.get(VIEW_AS_COOKIE)?.value);
+    if (viewAs && !path.startsWith('support/')) headers['x-view-as'] = viewAs.id;
   }
   let body: string | undefined;
   if (req.method === 'POST' || req.method === 'PATCH') {

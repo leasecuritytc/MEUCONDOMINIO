@@ -37,6 +37,7 @@ import { StaffController } from './staff/staff.controller';
 import { StaffService } from './staff/staff.service';
 import { AuthGuard } from './tenancy/auth.guard';
 import { MeController } from './tenancy/me.controller';
+import { SupportController } from './support/support.controller';
 import { PlatformIntakesController, PublicIntakesController } from './intake/intake.controller';
 import { IntakeService } from './intake/intake.service';
 import { IntakeStorage } from './intake/intake.storage';
@@ -47,7 +48,7 @@ import { MediaService } from './media/media.service';
 import { MediaStorage } from './media/media.storage';
 
 @Module({
-  controllers: [HealthController, MeController, SessionsController, InvitationsController, PublicInvitationsController, PlatformController, RegistryController, StaffController, HouseholdController, MyUnitController, NoticesController, TicketsController, FinanceController, AsaasWebhookController, MaintenanceController, PlatformBillingController, SubscriptionController, PlatformCommissionsController, PlatformAsaasWebhookController, LgpdController, PlatformAuditController, IncidentsController, PlatformIncidentsController, PlatformIntakesController, PublicIntakesController, ResidentsController, PlatformResidentSignupController, PublicResidentSignupController, PlatformAdminsController, ReportRequestsController, PlatformReportsController, MediaController],
+  controllers: [HealthController, MeController, SessionsController, InvitationsController, PublicInvitationsController, PlatformController, RegistryController, StaffController, HouseholdController, MyUnitController, NoticesController, TicketsController, FinanceController, AsaasWebhookController, MaintenanceController, PlatformBillingController, SubscriptionController, PlatformCommissionsController, PlatformAsaasWebhookController, LgpdController, PlatformAuditController, IncidentsController, PlatformIncidentsController, PlatformIntakesController, PublicIntakesController, ResidentsController, PlatformResidentSignupController, PublicResidentSignupController, PlatformAdminsController, ReportRequestsController, PlatformReportsController, MediaController, SupportController],
   providers: [DbService, AuditService, AuthGuard, KeycloakAdminService, InvitationsService, RegistryService, RegistryImportService, StaffService, HouseholdService, MyUnitService, NoticesService, TicketsService, FinanceService, MaintenanceService, BillingService, LgpdService, ChannelsService, IncidentsService, NfseService, CommissionsService, IntakeService, IntakeStorage, ResidentsService, PlatformAdminsService, ReportsService, MediaService, MediaStorage],
 })
 export class AppModule {}
