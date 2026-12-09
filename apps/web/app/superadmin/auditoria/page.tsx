@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { AUDIT_RETENTION_YEARS, formatDateBR, formatDateTimeBR } from '@s3c/contracts';
 import { PageHeader } from '@/components/shell/page-header';
 import { VerifyButton } from '@/components/lgpd/forms';
-import { platformGet } from '@/lib/platform-guard';
+import { platformGet, requireSuperadmin } from '@/lib/platform-guard';
 
 export const metadata: Metadata = { title: 'Auditoria — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
@@ -14,6 +14,7 @@ interface Stats { total: number; chains: number; oldest: string | null }
 const FIELDS = ['action', 'tenantId', 'actor', 'outcome', 'from', 'to'] as const;
 
 export default async function AuditPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+  await requireSuperadmin(); // auditoria nunca é delegável (ADR-0022)
   const qs = new URLSearchParams();
   for (const k of FIELDS) if (searchParams[k]) qs.set(k, searchParams[k]!);
   const q = qs.toString();

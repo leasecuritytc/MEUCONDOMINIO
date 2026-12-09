@@ -38,7 +38,8 @@ server {
     listen 80;
     server_name meucondominio.security3c.com.br;
 
-    client_max_body_size 20m;          # importação de planilhas
+    client_max_body_size 210m;         # vídeos do condomínio (até 200 MB) e planilhas
+    proxy_request_buffering off;       # o envio de vídeo vai direto para a plataforma, sem disco do Nginx
     proxy_buffer_size 128k;            # cabeçalhos grandes do login
     proxy_buffers 4 256k;
 
@@ -103,3 +104,9 @@ Depois teste em "Esqueci minha senha". Se o e-mail cair em spam, configure SPF e
 
 
 - **Produção real:** chave do Asaas de cada condomínio, CNPJ real da SECURITY3C, provedores de WhatsApp/SMS/e-mail e NFS-e.
+
+## Fotos e vídeos do condomínio
+
+Ficam no volume `media` da API (`/data/media`), com limite de 10 MB por foto, 200 MB por vídeo e 2 GB por condomínio.
+O `backup.sh` copia a pasta junto com o banco. Quem já tem o Nginx configurado precisa trocar `client_max_body_size 20m` por `210m`
+(e acrescentar `proxy_request_buffering off;`) e rodar `sudo nginx -t && sudo systemctl reload nginx`.

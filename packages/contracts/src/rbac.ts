@@ -4,6 +4,7 @@ import type { Role } from './domain.js';
  * RBAC do M01 (E1.7). Permissões são verbos de negócio; papéis agregam permissões.
  * A API e o web usam a mesma tabela. O superadmin (platform_admin) tem todas.
  * "audit.read" é exclusiva do superadmin (diretriz do proprietário).
+ * "report.request" só SOLICITA relatório/documentação; gerar e ler é exclusivo do superadmin (ADR-0022).
  */
 export const PERMISSIONS = [
   'tenant.read',
@@ -27,9 +28,12 @@ export const PERMISSIONS = [
   'subscription.accept',
   'lgpd.request',
   'lgpd.manage',
+  'report.request',
   'own_unit.read',
   'own_unit.write',
   'platform.tenants.manage',
+  /** Fotos e vídeos do condomínio (white-label): só o superadmin envia, edita e arquiva. */
+  'media.manage',
   'audit.read',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
@@ -59,8 +63,8 @@ const MANAGEMENT: readonly Permission[] = [
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   platform_admin: PERMISSIONS,
   reseller_admin: MANAGEMENT.filter((p) => p !== 'finance.manage'),
-  org_admin: [...MANAGEMENT, 'subscription.read', 'subscription.accept', 'lgpd.manage'],
-  syndic: [...MANAGEMENT, 'subscription.read', 'subscription.accept', 'lgpd.manage'],
+  org_admin: [...MANAGEMENT, 'subscription.read', 'subscription.accept', 'lgpd.manage', 'report.request'],
+  syndic: [...MANAGEMENT, 'subscription.read', 'subscription.accept', 'lgpd.manage', 'report.request'],
   sub_syndic: MANAGEMENT.filter((p) => p !== 'finance.manage' && p !== 'tenant.update'),
   council: ['lgpd.request', 'tenant.read', 'structure.read', 'people.read', 'staff.read', 'notice.read', 'ticket.create', 'finance.read_own'],
   manager: MANAGEMENT.filter((p) => p !== 'tenant.update' && p !== 'finance.manage'),

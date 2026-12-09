@@ -28,4 +28,6 @@ export const config = {
   piiEncKey: () => required('PII_ENC_KEY'),
   /** Pasta dos anexos (plantas, croquis, fotos). No VPS é um volume persistente com backup. */
   uploadDir: () => process.env.UPLOAD_DIR || './data/uploads',
+  /** Pasta das fotos e vídeos do condomínio. No VPS é um volume persistente incluído no backup. */
+  mediaDir: () => process.env.MEDIA_DIR || './data/media',
 };

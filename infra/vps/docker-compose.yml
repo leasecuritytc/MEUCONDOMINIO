@@ -92,8 +92,10 @@ services:
     environment:
       <<: *app-env
       UPLOAD_DIR: /data/uploads
+      MEDIA_DIR: /data/media # fotos e vídeos do condomínio (limite e tipo conferidos pela API)
     volumes:
       - uploads:/data/uploads
+      - media:/data/media
     working_dir: /app/apps/api
     command: ["node", "--enable-source-maps", "dist/main.js"]
     depends_on:
@@ -148,3 +150,4 @@ volumes:
   pgdata:
   caddydata:
   uploads:
+  media:

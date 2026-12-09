@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { ChargeBadge, brl, day } from '@/components/finance/common';
 import { CopyButton } from '@/components/finance/copy-button';
 import { apiGet } from '@/lib/api';
+import { EmptyState } from '@/components/ui/empty-state';
 
 export const metadata: Metadata = { title: 'Minhas cobranças — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
@@ -18,7 +19,7 @@ export default async function MyChargesPage() {
   return (
     <main className="mx-auto min-h-dvh w-full max-w-3xl space-y-4 px-4 py-8">
       <PageHeader title="Minhas cobranças" subtitle={me.data.tenant?.legalName} />
-      {list.length === 0 && <p className="text-sm text-ink-muted">Você não tem cobranças.</p>}
+      {list.length === 0 && <EmptyState art="cobrancas" title="Você não tem cobranças">Quando houver boleto ou Pix da sua unidade, ele aparece aqui com a 2ª via.</EmptyState>}
       <ul className="space-y-3">
         {list.map((c) => (
           <li key={c.id} className="rounded-xl border border-ink-muted/20 bg-surface p-4">

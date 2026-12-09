@@ -4,6 +4,7 @@ import { WO_STATUS_LABELS, type CurrentTenantResponse, type PublicMaintenance } 
 import { PageHeader } from '@/components/shell/page-header';
 import { dateTime } from '@/components/maintenance/common';
 import { apiGet } from '@/lib/api';
+import { EmptyState } from '@/components/ui/empty-state';
 
 export const metadata: Metadata = { title: 'Manutenções programadas — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
@@ -17,7 +18,7 @@ export default async function PublicMaintenancePage() {
   return (
     <main className="mx-auto min-h-dvh w-full max-w-3xl space-y-4 px-4 py-8">
       <PageHeader title="Manutenções programadas" subtitle={me.data.tenant?.legalName} />
-      {list.length === 0 && <p className="text-sm text-ink-muted">Nenhuma manutenção programada nas áreas comuns.</p>}
+      {list.length === 0 && <EmptyState art="tudo-certo" title="Nenhuma manutenção programada">Todas as áreas comuns estão liberadas.</EmptyState>}
       <ul className="space-y-2">
         {list.map((m) => (
           <li key={m.id} className="rounded-xl border border-ink-muted/20 bg-surface p-4">

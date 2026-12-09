@@ -4,6 +4,7 @@ import type { MeResponse } from '@s3c/contracts';
 import { LogoutButton } from '@/components/shell/logout-button';
 import { apiGet } from '@/lib/api';
 import { rolesLabel } from '@/lib/labels';
+import { Brand } from '@/components/shell/brand';
 
 export const metadata: Metadata = { title: 'Escolha o condomínio — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
@@ -32,18 +33,20 @@ export default async function SelectTenantPage({ searchParams }: { searchParams:
 
   return (
     <Shell name={user.displayName}>
-      {user.isPlatformAdmin && (
+      {user.platformLevel && (
         <a
           href="/superadmin"
           className="mb-4 flex min-h-[44px] items-center justify-center rounded-lg border border-primary/40 px-4 text-sm font-semibold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          Abrir console do superadmin
+          {user.isPlatformAdmin ? 'Abrir console do superadmin' : 'Abrir console da plataforma'}
         </a>
       )}
       {memberships.length === 0 ? (
         <p className="rounded-lg bg-surface-muted p-4 text-sm">
           {user.isPlatformAdmin
             ? 'Nenhum condomínio cadastrado ainda. Cadastre o primeiro pelo console do superadmin.'
+            : user.platformLevel
+            ? 'Como admin da plataforma, você trabalha pelo console acima, nas áreas liberadas pelo superadmin.'
             : 'Você ainda não tem vínculo ativo com nenhum condomínio.'}
         </p>
       ) : (
@@ -80,7 +83,7 @@ function Shell({ children, name }: { children: React.ReactNode; name?: string })
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 py-8">
       <header className="mb-6 flex items-center justify-between">
-        <p className="text-sm font-semibold tracking-wide text-primary">MEUCONDOMINIO</p>
+        <Brand className="mb-3" />
         <LogoutButton />
       </header>
       <h1 className="mb-1 text-2xl font-semibold">Escolha o condomínio</h1>

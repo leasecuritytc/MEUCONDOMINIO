@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { WO_STATUS_LABELS, type AssignedWorkOrder, type CurrentTenantResponse, formatDateTimeBR } from '@s3c/contracts';
 import { PageHeader } from '@/components/shell/page-header';
 import { apiGet } from '@/lib/api';
+import { EmptyState } from '@/components/ui/empty-state';
 
 export const metadata: Metadata = { title: 'Minhas ordens de serviço — MEUCONDOMINIO' };
 export const dynamic = 'force-dynamic';
@@ -36,7 +37,11 @@ export default async function MyWorkOrdersPage() {
             </p>
           </li>
         ))}
-        {list.length === 0 && <li className="text-sm text-ink-muted">Nenhuma ordem de serviço atribuída a você.</li>}
+        {list.length === 0 && (
+          <li>
+            <EmptyState art="manutencao" title="Nenhuma ordem de serviço atribuída a você">Quando a administração enviar uma OS, ela aparece aqui e no app de campo.</EmptyState>
+          </li>
+        )}
       </ul>
     </main>
   );
