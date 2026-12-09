@@ -1,75 +1,9 @@
-/* Identidade SECURITY3C na entrada do MEUCONDOMINIO (verde-floresta, dourado e creme). */
-:root {
-  --s3c-bg: #030805;
-  --s3c-green: #0b2e1b;
-  --s3c-primary: #0b5d3a;
-  --s3c-primary-hover: #084a2c;
-  --s3c-gold: #cca053;
-  --s3c-gold-soft: #f3d589;
-  --s3c-cream: #f7f1e1;
-  --pf-v5-global--primary-color--100: #0b5d3a;
-  --pf-v5-global--primary-color--200: #084a2c;
-  --pf-v5-global--active-color--100: #0b5d3a;
-  --pf-v5-global--link--Color: #0b5d3a;
-  --pf-v5-global--link--Color--hover: #084a2c;
-  --pf-v5-global--BackgroundColor--dark-100: #030805;
-}
-
-html, body, .login-pf, .pf-v5-c-login, .pf-v5-c-background-image {
-  background: radial-gradient(1200px 600px at 50% -10%, var(--s3c-green) 0%, var(--s3c-bg) 70%) fixed !important;
-  background-image: radial-gradient(1200px 600px at 50% -10%, var(--s3c-green) 0%, var(--s3c-bg) 70%) !important;
-}
-.pf-v5-c-background-image::before, .pf-v5-c-background-image::after { display: none !important; }
-
-/* Cabeçalho: selo, nome e a frase do produto */
-#kc-header-wrapper {
-  color: var(--s3c-gold-soft) !important;
-  text-align: center;
-  letter-spacing: 0.18em;
-  font-weight: 600;
-}
+/* Logo oficial da SECURITY3C acima do nome do produto (não esticar nem recolorir). */
 #kc-header-wrapper::before {
   content: "";
   display: block;
-  width: 112px;
-  height: 130px;
-  margin: 0 auto 16px;
+  width: 136px;
+  height: 158px;
+  margin: 0 auto 20px;
   background: url("../img/security3c-selo.png") center / contain no-repeat;
 }
-#kc-header-wrapper::after {
-  content: "Gestão condominial com segurança integrada";
-  display: block;
-  margin-top: 8px;
-  font-size: 0.8rem;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  color: var(--s3c-cream);
-  opacity: 0.85;
-}
-
-/* Cartão */
-.pf-v5-c-login__main {
-  background: #fff !important;
-  border-top: 4px solid var(--s3c-gold);
-  border-radius: 12px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
-}
-.pf-v5-c-login__main-header-desc, .pf-v5-c-login__main-footer-band { background: var(--s3c-cream); }
-#kc-page-title, .pf-v5-c-title { color: var(--s3c-green); }
-
-/* Campos e botões: alvo de 44 px, foco visível (WCAG 2.2 AA) */
-.pf-v5-c-form-control, .pf-v5-c-form-control > input { min-height: 44px; }
-.pf-v5-c-form-control:focus-within, input:focus-visible, a:focus-visible, button:focus-visible {
-  outline: 3px solid var(--s3c-gold) !important;
-  outline-offset: 2px;
-}
-.pf-v5-c-button.pf-m-primary {
-  min-height: 48px;
-  background-color: var(--s3c-primary) !important;
-  color: #fff !important;
-  font-weight: 600;
-}
-.pf-v5-c-button.pf-m-primary:hover, .pf-v5-c-button.pf-m-primary:focus { background-color: var(--s3c-primary-hover) !important; }
-a { text-underline-offset: 2px; }
-#kc-form-options a, .pf-v5-c-login__main-footer-links a, #kc-registration a, #kc-info-wrapper a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; }
-.pf-v5-c-alert.pf-m-danger, .pf-m-error { font-weight: 500; }

@@ -99,6 +99,7 @@ export class AuthGuard implements CanActivate {
 
     const m = decision.membership;
     req.ctx = {
+      subject: payload.sub,
       userId: m.user_id,
       tenantId: m.tenant_id,
       roles: m.roles,

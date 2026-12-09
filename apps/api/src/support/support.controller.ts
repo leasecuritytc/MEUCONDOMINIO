@@ -28,17 +28,15 @@ export class SupportController {
     private readonly audit: AuditService,
   ) {}
 
-  private async subjectOf(ctx: RequestContext): Promise<string> {
-    if (ctx.supportBy) throw new ForbiddenException({ code: 'FORBIDDEN', message: 'Saia da visão de apoio primeiro.' });
-    const { rows } = await this.db.queryWithoutTenant<{ idp_subject: string }>('SELECT idp_subject FROM app.users WHERE id = $1', [ctx.userId]);
-    if (!rows[0]) throw new ForbiddenException({ code: 'FORBIDDEN', message: 'Sem permissão' });
-    return rows[0].idp_subject;
+  private subjectOf(ctx: RequestContext): string {
+    if (ctx.supportBy || !ctx.subject) throw new ForbiddenException({ code: 'FORBIDDEN', message: 'Sem permissão' });
+    return ctx.subject;
   }
 
   @Get('users')
   @RequirePermission('audit.read')
   async users(@Ctx() ctx: RequestContext) {
-    const subject = await this.subjectOf(ctx);
+    const subject = this.subjectOf(ctx);
     const { rows } = await this.db.queryWithoutTenant<TargetRow>('SELECT * FROM app.support_users($1, $2)', [subject, ctx.tenantId]);
     return { users: rows.map((r) => ({ id: r.user_id, displayName: r.display_name, roles: r.roles, units: r.unit_ids.length })) };
   }
@@ -48,7 +46,7 @@ export class SupportController {
   @RequirePermission('audit.read')
   async start(@Ctx() ctx: RequestContext, @Body() raw: unknown) {
     const { userId } = StartBody.parse(raw);
-    const subject = await this.subjectOf(ctx);
+    const subject = this.subjectOf(ctx);
     const { rows } = await this.db.queryWithoutTenant<TargetRow>('SELECT * FROM app.support_target($1, $2, $3)', [subject, ctx.tenantId, userId]);
     const t = rows[0];
     if (!t) throw new NotFoundException({ code: 'NOT_FOUND', message: 'Usuário sem vínculo ativo neste condomínio' });

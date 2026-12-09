@@ -21,6 +21,8 @@ export interface RequestContext {
   userAgent: string;
   /** Visão de apoio: id do superadmin que está vendo o sistema como `userId` (somente leitura). */
   supportBy?: string;
+  /** Identificador do usuário no provedor de login (claim sub). */
+  subject?: string;
 }
 
 /** Identidade autenticada sem condomínio selecionado (rotas @NoTenant, ex.: GET /me). */
