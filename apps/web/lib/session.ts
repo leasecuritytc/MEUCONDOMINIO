@@ -9,6 +9,24 @@ import { env } from './env';
 export const SESSION_COOKIE = 's3c_session';
 export const OIDC_TXN_COOKIE = 's3c_oidc';
 export const TENANT_COOKIE = 's3c_tenant';
+/** Visão de apoio do superadmin: JSON {id,name,roles} do usuário visto (somente leitura). */
+export const VIEW_AS_COOKIE = 's3c_viewas';
+
+export interface ViewAs {
+  id: string;
+  name: string;
+  roles: string[];
+}
+
+export function parseViewAs(raw: string | undefined): ViewAs | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(decodeURIComponent(raw)) as ViewAs;
+    return typeof v.id === 'string' && /^[0-9a-f-]{36}$/i.test(v.id) && typeof v.name === 'string' && Array.isArray(v.roles) ? v : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface Session {
   accessToken: string;

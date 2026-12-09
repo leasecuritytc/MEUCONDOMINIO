@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { canPlatform, type Permission, type PlatformLevel, type PlatformScope } from '@s3c/contracts';
+import { can, canPlatform, type Permission, type PlatformLevel, type PlatformScope, type Role } from '@s3c/contracts';
 import type { Request } from 'express';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
 import { config } from '../config';
@@ -99,6 +99,7 @@ export class AuthGuard implements CanActivate {
 
     const m = decision.membership;
     req.ctx = {
+      subject: payload.sub,
       userId: m.user_id,
       tenantId: m.tenant_id,
       roles: m.roles,
@@ -109,6 +110,21 @@ export class AuthGuard implements CanActivate {
       ip: req.ip ?? '',
       userAgent: req.headers['user-agent'] ?? '',
     };
+
+    // Visão de apoio: só o superadmin, só leitura, e com as permissões reais do usuário visto.
+    const viewAs = req.headers['x-view-as'];
+    if (typeof viewAs === 'string' && viewAs && m.is_platform_admin) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        throw new ForbiddenException({ code: 'FORBIDDEN', message: 'A visão de apoio é somente leitura. Saia dela para agir como superadmin.' });
+      }
+      const target = /^[0-9a-f-]{36}$/i.test(viewAs)
+        ? (await this.db.queryWithoutTenant<{ user_id: string; roles: Role[]; unit_ids: string[] }>('SELECT * FROM app.support_target($1, $2, $3)', [payload.sub, m.tenant_id, viewAs])).rows[0]
+        : undefined;
+      if (!target) throw new ForbiddenException({ code: 'FORBIDDEN', message: 'Esse usuário não tem vínculo ativo neste condomínio.' });
+      const permission = this.reflector.getAllAndOverride<Permission | undefined>(REQUIRED_PERMISSION, targets);
+      if (permission && !can(target.roles, permission)) throw new ForbiddenException({ code: 'FORBIDDEN', message: MESSAGES.FORBIDDEN });
+      req.ctx = { ...req.ctx, userId: target.user_id, roles: target.roles, unitIds: target.unit_ids, isPlatformAdmin: false, supportBy: m.user_id };
+    }
     return true;
   }
 }

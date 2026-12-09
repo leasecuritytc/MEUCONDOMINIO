@@ -18,6 +18,8 @@ export interface AuditActor {
   ip: string;
   userAgent: string;
   sessionId: string | null;
+  /** Visão de apoio: quem (superadmin) está de fato agindo; `userId` é o usuário visto. */
+  supportBy?: string;
 }
 
 /** Campos que nunca entram no log, nem mascarados. */
@@ -38,7 +40,7 @@ export class AuditService {
     const payload = {
       occurredAt: new Date().toISOString(),
       tenantId: actor.tenantId,
-      actor: { userId: actor.userId, roles: actor.roles },
+      actor: actor.supportBy ? { userId: actor.supportBy, roles: ['platform_admin'], viewingAs: actor.userId } : { userId: actor.userId, roles: actor.roles },
       action: event.action,
       resource: event.resource,
       outcome: event.outcome,

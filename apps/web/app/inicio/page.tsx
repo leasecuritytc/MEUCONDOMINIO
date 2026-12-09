@@ -94,6 +94,7 @@ export default async function HomePage() {
         <nav aria-label="Conta" className="flex flex-wrap items-center gap-1">
           {permissions.includes('invitation.create') && <NavLink href="/convites">Convites</NavLink>}
           {isSuper && <NavLink href="/superadmin">Superadmin</NavLink>}
+          {isSuper && <NavLink href="/apoio">Visão de apoio</NavLink>}
           <NavLink href="/conta/sessoes">Sessões</NavLink>
           <NavLink href="/selecionar-condominio?trocar=1">Trocar condomínio</NavLink>
           <LogoutButton />
