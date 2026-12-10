@@ -6,3 +6,4 @@
 Este repositório implementa a sprint S1 (fundação) e segue o backlog do plano.
 
 - PRD do cartão de cadastro (ficha do imóvel, moradores, página): [docs/prd/cartao-de-cadastro.md](prd/cartao-de-cadastro.md)
+- PRD de marketing com gatilhos mentais (regras de honestidade e quadro de peças): [docs/prd/marketing-gatilhos-mentais.md](prd/marketing-gatilhos-mentais.md)
