@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { cookies } from 'next/headers';
+import { TenantTheme } from '@/components/branding/tenant-theme';
 import { rolesLabel } from '@/lib/labels';
 import { VIEW_AS_COOKIE, parseViewAs } from '@/lib/session';
 import './globals.css';
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={inter.variable}>
       <body className="min-h-dvh bg-surface-muted font-sans text-ink antialiased">
+        <TenantTheme />
         {viewAs && (
           <div role="status" className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-2 bg-brand px-4 py-2 text-sm text-brand-ink">
             <span>
