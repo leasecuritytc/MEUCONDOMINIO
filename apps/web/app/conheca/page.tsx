@@ -21,7 +21,9 @@ export const metadata: Metadata = {
   },
 };
 
-const CONTATO = 'https://instagram.com/security3c';
+/** WhatsApp comercial da SECURITY3C: (35) 98839-6710. Abre a conversa com uma mensagem pronta. */
+const WHATSAPP = '5535988396710';
+const CONTATO = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Olá! Vim pelo site e quero um orçamento do Meu Condomínio.')}`;
 
 const NAV = [
   { href: '#modulos', label: 'O que faz' },
@@ -320,7 +322,8 @@ export default function ConhecaPage() {
             <img src="/brand/security3c-logo.png" alt="" width={96} height={112} className="mb-6 h-auto w-20" />
             <h2 id="t-contato" className="mb-4 text-balance text-3xl font-bold sm:text-4xl">Fale com a SECURITY3C e solicite um orçamento</h2>
             <p className="mb-7 text-lg text-[#F7F1E1]/85">Conte quantas unidades o condomínio tem, e mostramos como o Meu Condomínio funcionaria na sua realidade.</p>
-            <BotaoOuro href={CONTATO} externo>Chamar no direct do Instagram</BotaoOuro>
+            <BotaoOuro href={CONTATO} externo>Chamar no WhatsApp</BotaoOuro>
+            <p className="mt-4 text-sm text-[#F7F1E1]/75">WhatsApp: <span className="whitespace-nowrap font-semibold text-[#F7F1E1]">(35) 98839-6710</span></p>
           </div>
         </section>
       </main>
