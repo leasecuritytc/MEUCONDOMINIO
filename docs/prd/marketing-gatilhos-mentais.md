@@ -33,7 +33,7 @@ Para desbloquear 7, 11 ou 12 (ou a autoridade da empresa e o teste grátis): o d
 
 Feed 1080x1350 às 19h (qua) ou 10h (sáb); stories 1080x1920 às 12h (ter/qui). Datas escolhidas sem conflito com as 75 peças já agendadas e fora do Natal, Ano-Novo e Carnaval.
 
-| Peça | Formato | Gatilho principal | Apoio | Data | CTA |
+| Peça | Formato | Gatilho principal | Apoio | Data | CTA (via WhatsApp) |
 |---|---|---|---|---|---|
 | S01 | Story | Identificação | Curiosidade | qui 17/12/2026 12h | Siga @security3c |
 | A01 | Feed | Identificação | Praticidade | sáb 19/12/2026 10h | Pedir demonstração |
@@ -57,7 +57,7 @@ Distribuição: cada peça usa no máximo 2 gatilhos; nenhum gatilho aparece em 
 
 - Gatilho registrado no quadro e fato da seção 2 conferido.
 - Logo oficial no canto superior direito; paleta SECURITY3C (sem azul, ciano ou roxo); contraste mínimo 4,5:1.
-- CTA para o direct do Instagram (`@security3c`) ou para `/conheca` quando estiver no ar.
+- Contato sempre pelo WhatsApp da SECURITY3C: (35) 98839-6710 · https://wa.me/5535988396710 (na arte, na legenda e no destino do anúncio pago). `@security3c` aparece só como perfil, não como canal de contato.
 - Imagem de sistema sempre com "dados de demonstração".
 - Rótulo interno do gatilho fica só no quadro, nunca na arte publicada.
 
