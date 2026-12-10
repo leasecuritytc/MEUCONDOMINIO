@@ -29,3 +29,4 @@ export * from './residents.js';
 export * from './platform.js';
 export * from './reports.js';
 export * from './media.js';
+export * from './branding.js';
