@@ -7,8 +7,9 @@ export const dynamic = 'force-dynamic';
 /** Foto ou vídeo do condomínio, em fluxo e com Range (o vídeo avança sem baixar tudo). Exige sessão. */
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   if (!/^[0-9a-f-]{36}$/.test(params.id)) return new NextResponse(null, { status: 404 });
-  const headers = await apiHeaders(req);
-  if (!headers) return new NextResponse(null, { status: 401 });
+  const auth = await apiHeaders(req);
+  if (!auth) return new NextResponse(null, { status: 401 });
+  const { headers, finish } = auth;
   const range = req.headers.get('range');
   if (range) headers.range = range;
   const res = await fetch(`${env.apiUrl()}/media/${params.id}/file`, { headers, cache: 'no-store' });
@@ -19,5 +20,5 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   }
   out.set('x-content-type-options', 'nosniff');
   out.set('content-security-policy', "default-src 'none'; sandbox");
-  return new NextResponse(res.ok ? res.body : null, { status: res.status, headers: out });
+  return finish(new NextResponse(res.ok ? res.body : null, { status: res.status, headers: out }));
 }

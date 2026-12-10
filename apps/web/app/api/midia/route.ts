@@ -10,8 +10,9 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: NextRequest) {
   if (req.headers.get('origin') !== env.appUrl()) return new NextResponse(null, { status: 403 });
-  const headers = await apiHeaders(req);
-  if (!headers) return NextResponse.json({ code: 'INVALID_CREDENTIALS', message: 'Sessão expirada' }, { status: 401 });
+  const auth = await apiHeaders(req);
+  if (!auth) return NextResponse.json({ code: 'INVALID_CREDENTIALS', message: 'Sessão expirada' }, { status: 401 });
+  const { headers, finish } = auth;
   const meta = req.headers.get('x-media-meta');
   if (!meta || meta.length > 2000) return NextResponse.json({ code: 'VALIDATION', message: 'Informe título, descrição e área' }, { status: 400 });
   headers['x-media-meta'] = meta;
@@ -27,5 +28,5 @@ export async function POST(req: NextRequest) {
     // @ts-expect-error: corpo em fluxo no fetch do Node exige duplex "half" (ainda fora dos tipos do DOM)
     duplex: 'half',
   });
-  return new NextResponse(await res.text(), { status: res.status, headers: { 'content-type': res.headers.get('content-type') ?? 'application/json' } });
+  return finish(new NextResponse(await res.text(), { status: res.status, headers: { 'content-type': res.headers.get('content-type') ?? 'application/json' } }));
 }
