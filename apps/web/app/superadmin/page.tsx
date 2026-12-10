@@ -26,6 +26,7 @@ const AREAS: Array<{ href: string; label: string; scope?: PlatformScope }> = [
   { href: '/superadmin/auditoria', label: 'Auditoria' },
   { href: '/superadmin/admins', label: 'Admins da plataforma' },
   { href: '/superadmin/fichas', label: 'Fichas do imóvel' },
+  { href: '/superadmin/identidade', label: 'Identidade visual' },
   { href: '/superadmin/billing', label: 'Receita e faturas', scope: 'billing' },
   { href: '/superadmin/comissoes', label: 'Comissões', scope: 'commissions' },
   { href: '/superadmin/incidentes', label: 'Incidentes', scope: 'incidents' },
