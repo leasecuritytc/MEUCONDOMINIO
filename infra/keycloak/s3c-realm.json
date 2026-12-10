@@ -16,7 +16,8 @@
   "maxFailureWaitSeconds": 900,
   "passwordPolicy": "length(10) and notUsername and notEmail",
   "accessTokenLifespan": 600,
-  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionIdleTimeout": 7200,
+  "ssoSessionMaxLifespan": 43200,
   "revokeRefreshToken": true,
   "refreshTokenMaxReuse": 0,
   "otpPolicyType": "totp",
@@ -220,7 +221,7 @@
       "alias": "s3c-loa2-cond",
       "config": {
         "loa-condition-level": "2",
-        "loa-max-age": "0"
+        "loa-max-age": "43200"
       }
     }
   ],

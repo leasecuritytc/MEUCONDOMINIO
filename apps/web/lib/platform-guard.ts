@@ -6,7 +6,7 @@ import { apiGet, type ApiResult } from '@/lib/api';
 export async function platformGet<T>(path: string, returnTo: string): Promise<T> {
   const res: ApiResult<T> = await apiGet<T>(path);
   if (!res.ok) {
-    if (res.status === 401) redirect('/login?erro=sessao');
+    if (res.status === 401) redirect(`/api/auth/login?aal=2&returnTo=${encodeURIComponent(returnTo)}`);
     if (res.error?.code === 'MFA_REQUIRED') redirect(`/api/auth/login?aal=2&returnTo=${encodeURIComponent(returnTo)}`);
     redirect('/selecionar-condominio?trocar=1');
   }

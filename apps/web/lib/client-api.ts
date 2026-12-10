@@ -22,6 +22,7 @@ export async function bff<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: 
   if (error.code === 'MFA_REQUIRED') {
     window.location.href = `/api/auth/login?aal=2&returnTo=${encodeURIComponent(window.location.pathname)}`;
   }
-  if (res.status === 401) window.location.href = `/login?erro=sessao&returnTo=${encodeURIComponent(window.location.pathname)}`;
+  // Sessão local perdida: volta pelo Keycloak; com a sessão SSO viva, entra de novo sem digitar nada.
+  if (res.status === 401) window.location.href = `/api/auth/login?returnTo=${encodeURIComponent(window.location.pathname)}`;
   return { ok: false, status: res.status, error };
 }

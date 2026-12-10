@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { env } from '@/lib/env';
-import { SESSION_COOKIE, TENANT_COOKIE, VIEW_AS_COOKIE, parseViewAs, unseal, type Session } from '@/lib/session';
+import { SESSION_COOKIE, TENANT_COOKIE, VIEW_AS_COOKIE, parseViewAs } from '@/lib/session';
+import { routeSession, type RouteSession } from '@/lib/session-refresh';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,15 +17,18 @@ async function handle(req: NextRequest, { params }: { params: { path: string[] }
   if (!ALLOWED.some((re) => re.test(path))) return NextResponse.json({ code: 'NOT_FOUND', message: 'Não encontrado' }, { status: 404 });
   if (req.method !== 'GET' && req.headers.get('origin') !== env.appUrl()) return new NextResponse(null, { status: 403 });
 
+  let auth: RouteSession | null = null;
   const headers: Record<string, string> = { 'user-agent': req.headers.get('user-agent') ?? '' };
   const idem = req.headers.get('idempotency-key');
   if (idem && /^[0-9a-f-]{36}$/i.test(idem)) headers['idempotency-key'] = idem;
   const fwd = req.headers.get('x-forwarded-for');
   if (fwd) headers['x-forwarded-for'] = fwd;
   if (!path.startsWith('public/')) {
-    const session = await unseal<Session>(req.cookies.get(SESSION_COOKIE)?.value);
-    if (!session) return NextResponse.json({ code: 'INVALID_CREDENTIALS', message: 'Sessão expirada' }, { status: 401 });
-    headers.authorization = `Bearer ${session.accessToken}`;
+    // O BFF não passa pelo middleware: renova aqui também, senão a tela aberta há mais de 10 min
+    // (vida do access token) recebia 401 na primeira ação e mandava o usuário ao login.
+    auth = await routeSession(req.cookies.get(SESSION_COOKIE)?.value);
+    if (!auth) return NextResponse.json({ code: 'INVALID_CREDENTIALS', message: 'Sessão expirada' }, { status: 401 });
+    headers.authorization = `Bearer ${auth.session.accessToken}`;
     const tenant = req.cookies.get(TENANT_COOKIE)?.value;
     if (tenant) headers['x-tenant-id'] = tenant;
     const viewAs = parseViewAs(req.cookies.get(VIEW_AS_COOKIE)?.value);
@@ -36,10 +40,11 @@ async function handle(req: NextRequest, { params }: { params: { path: string[] }
     headers['content-type'] = 'application/json';
   }
   const res = await fetch(`${env.apiUrl()}/${path}${req.nextUrl.search}`, { method: req.method, headers, body, cache: 'no-store' });
-  return new NextResponse(res.status === 204 ? null : await res.text(), {
+  const out = new NextResponse(res.status === 204 ? null : await res.text(), {
     status: res.status,
     headers: { 'content-type': res.headers.get('content-type') ?? 'application/json' },
   });
+  return auth ? auth.finish(out) : out;
 }
 
 export { handle as GET, handle as POST, handle as DELETE, handle as PATCH };
